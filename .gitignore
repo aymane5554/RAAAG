@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Source PDFs may not be licensed for redistribution.
+data/corpus/*.pdf
