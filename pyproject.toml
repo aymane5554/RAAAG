@@ -3,10 +3,39 @@ name = "raaag"
 version = "0.1.0"
 description = "Retrieval-augmented generation project scaffold"
 readme = "README.md"
-requires-python = ">=3.10"
+authors = [
+    { name = "aymane", email = "aymane.arrouji@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.10",
+    "pytest>=8.3",
+    "ruff>=0.6",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["--strict-markers"]
 markers = [
     "integration: requires a running PostgreSQL service",
+    "slow: takes significantly longer than a unit test",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src"]

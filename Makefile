@@ -1,10 +1,27 @@
-.PHONY: test test-unit test-integration
+.PHONY: setup lint type test test-unit integration test-integration check eval
+
+setup:
+	@if [ ! -f .env ]; then cp .env.example .env; fi
+	uv sync --all-groups
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check src tests
+
+type:
+	uv run mypy --strict src
 
 test:
-	python -m pytest
+	uv run pytest -m "not integration"
 
 test-unit:
-	python -m pytest tests/unit tests/property
+	uv run pytest tests/unit tests/property
 
-test-integration:
-	python -m pytest -m integration tests/integration
+integration test-integration:
+	uv run pytest -m integration tests/integration
+
+check: lint type test-unit
+
+eval:
+	@echo "The evaluation runner is not implemented yet." >&2
+	@exit 1
