@@ -1,0 +1,1 @@
+"""Sentence-transformer embedding implementation."""
