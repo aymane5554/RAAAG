@@ -1,0 +1,37 @@
+{
+  "additionalProperties": false,
+  "description": "Question ids grouped into the three evaluation splits.",
+  "properties": {
+    "dev": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Dev",
+      "type": "array"
+    },
+    "heldout": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Heldout",
+      "type": "array"
+    },
+    "ci_subset": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Ci Subset",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dev",
+    "heldout",
+    "ci_subset"
+  ],
+  "title": "GoldenSplits",
+  "type": "object"
+}

@@ -4,11 +4,12 @@ Source of truth: repository `PLAN.md`, Phase 0 (P0-1 through P0-5). Complete one
 
 ## Current repo facts
 
-- The repository is still a scaffold. README says pipeline functionality is not implemented.
-- The current `Makefile` exposes only `test`, `test-unit`, and `test-integration`; there is no `make check`, setup, lint, typecheck, or eval target yet.
-- `pyproject.toml` currently requires Python `>=3.10` and configures pytest only. `PLAN.md` calls for Python 3.12+, uv, ruff, strict mypy, and pytest. P0-1 should bring executable config into alignment with the agreed plan rather than assuming those tools already exist.
-- The integration marker is described as requiring PostgreSQL. `docker-compose.yml` currently starts PostgreSQL 16 and requires `DATABASE_PASSWORD` via `.env` interpolation.
-- Tests directories exist but contain no tests yet; evaluation baseline is currently `{}`.
+- The RAG application pipeline is still a scaffold, but Phase 0 tooling is in place.
+- `make setup`, `make check`, and `make integration` have all passed locally.
+- The project uses the pinned Python version, uv, Ruff, strict mypy, pytest, and the planned Makefile targets.
+- Compose and CI use the pinned `pgvector/pgvector:pg16` service.
+- `.github/workflows/ci.yml` runs checks and PostgreSQL integration tests. The hosted workflow has not yet been run on the default branch.
+- P0-4 uses synthetic fixtures; the real human-authored golden set is still empty.
 
 ## Recommended order
 
@@ -30,7 +31,7 @@ Source of truth: repository `PLAN.md`, Phase 0 (P0-1 through P0-5). Complete one
 
 **Agent implementation:** Add GitHub Actions to run `make check` and integration tests with a PostgreSQL service container. Keep CI tests offline/deterministic, and add the planned README badge placeholder if still desired.
 
-**Done when:** the workflow passes on the default branch and covers both the `make check` and PostgreSQL integration paths.
+**Done when:** the workflow passes on the default branch and covers both the `make check` and PostgreSQL integration paths. The workflow is present and both commands pass locally; hosted verification is pending.
 
 ### 3. P0-3 — Model and corpus decisions (owner decision required)
 
@@ -40,6 +41,11 @@ This is not an agent-selected implementation task. **You decide:**
 - Reranker model.
 - LLM provider.
 
+Current status: the embedding, reranker, and LLM choices are recorded in
+`docs/decisions.md`. The corpus source is `redis/docs`, but its pinned revision,
+initial page subset, and applicable usage terms are not yet confirmed in the
+manifest.
+
 **Agent support after you authorize research:** compare 2–3 current candidates per model/provider slot using current model cards/leaderboards; summarize size, license, embedding dimension where applicable, CPU feasibility, source links, and date in `docs/decisions.md`. Do not select a model/provider on your behalf.
 
 **Done when:** your choices and rationale are recorded in `docs/decisions.md`, and corpus sources/usage terms are recorded in `data/corpus/MANIFEST.md`.
@@ -48,7 +54,7 @@ This is not an agent-selected implementation task. **You decide:**
 
 **Depends on:** P0-1. Can proceed after the foundations are stable; golden-set questions themselves remain owner-authored.
 
-**Agent implementation:** Add Pydantic models and JSON Schema for the golden format, loader, validator, and `python -m rag.eval.validate`. Validate unique IDs, required fields, split coverage, and references to pages that exist in the ingested corpus. Add a small synthetic fixture set for tests; do not add invented benchmark data to the real golden set.
+**Agent implementation:** Add Pydantic models and JSON Schema for the golden format, loader, validator, and `python -m raaag.eval.validate`. Validate unique IDs, required fields, split coverage, and references to pages that exist in the ingested corpus. Add a small synthetic fixture set for tests; do not add invented benchmark data to the real golden set.
 
 **Done when:** validation passes on a five-question fixture and fails clearly on malformed fixtures. Tests must not require network access or model downloads.
 
@@ -62,15 +68,14 @@ This is not an agent-selected implementation task. **You decide:**
 
 ## Your immediate actions
 
-1. Confirm whether the planned Python 3.12+ / uv / ruff / strict-mypy stack should replace the current `>=3.10`-only configuration (recommended: follow `PLAN.md`).
-2. Choose or authorize research for the corpus, embedding model, reranker, and LLM provider. These are explicitly owner-owned decisions.
-3. Identify the 5–10 corpus documents and verify their usage/redistribution permissions; record them in the corpus manifest.
-4. Once P0-1 is implemented, review the clean-checkout setup and CI workflow; then author the golden set after P0-4 validation exists.
+1. Push the CI workflow and confirm it passes on the default branch.
+2. In `data/corpus/MANIFEST.md`, record the pinned `redis/docs` commit, choose the initial 5–10 Markdown pages, and confirm applicable usage/redistribution terms.
+3. Author and review the real golden questions and split assignments; then run `uv run python -m raaag.eval.validate`.
 
 ## Phase 0 exit checklist
 
-- [ ] P0-1 `make check` and reproducible setup complete.
+- [x] P0-1 `make check` and reproducible setup complete.
 - [ ] P0-2 CI passes check and PostgreSQL integration jobs.
 - [ ] P0-3 corpus/model/provider decisions documented by owner.
-- [ ] P0-4 schema, loader, and validator pass fixture tests.
+- [x] P0-4 schema, loader, and validator pass fixture tests.
 - [ ] P0-5 owner-authored golden set and splits validate.

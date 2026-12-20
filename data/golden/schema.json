@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "GoldenLocation": {
+      "additionalProperties": false,
+      "description": "A source page and section anchor that supports a golden answer.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "anchor": {
+          "minLength": 2,
+          "title": "Anchor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "anchor"
+      ],
+      "title": "GoldenLocation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One human-authored question and its expected answer/evidence.",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    },
+    "gold_locations": {
+      "items": {
+        "$ref": "#/$defs/GoldenLocation"
+      },
+      "title": "Gold Locations",
+      "type": "array"
+    },
+    "gold_answer": {
+      "minLength": 1,
+      "title": "Gold Answer",
+      "type": "string"
+    },
+    "evidence_type": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Evidence Type",
+      "type": "array"
+    },
+    "difficulty": {
+      "minLength": 1,
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "answerable": {
+      "title": "Answerable",
+      "type": "boolean"
+    },
+    "qtype": {
+      "enum": [
+        "exact_term",
+        "paraphrase",
+        "multi_section",
+        "table",
+        "unanswerable"
+      ],
+      "title": "Qtype",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "question",
+    "gold_locations",
+    "gold_answer",
+    "evidence_type",
+    "difficulty",
+    "answerable",
+    "qtype"
+  ],
+  "title": "GoldenQuestion",
+  "type": "object"
+}

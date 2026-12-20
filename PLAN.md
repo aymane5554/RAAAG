@@ -13,21 +13,21 @@ Audience: AI coding agents (and the human owner). Read this whole file before to
 
 ## 1. Project in one paragraph
 
-A document QA system over technical PDFs. Users (a single owner for now) ingest PDFs, ask questions, and get answers with **page-level citations that are validated in code**. The point of the project is not the app: it is a **measured retrieval pipeline**. Every stage (chunking, dense, lexical, fusion, rerank, query handling) is a swappable, config-driven component evaluated against a hand-labeled golden set, with results committed to the repo.
+A document QA system over technical documentation. The initial corpus is a selected set of Markdown documents from [`redis/docs`](https://github.com/redis/docs), pinned to a recorded Git revision. Users (a single owner for now) ask questions and get answers with **section-level citations validated in code**. The point of the project is not the app: it is a **measured retrieval pipeline**. Every stage (chunking, dense, lexical, fusion, rerank, query handling) is a swappable, config-driven component evaluated against a hand-labeled golden set, with results committed to the repo.
 
 ## 2. Hard rules (violating any of these is a bug)
 
 ### Must
-- **Page-level gold labels.** Evaluation compares against pages, never chunk IDs (chunk IDs change with chunking strategy).
-- **Citations are validated.** The model cites source *tags* (`[S1]`); code maps tags to `(doc, page)`. Any citation outside the supplied set is a hard failure that is logged and surfaced, never silently dropped.
+- **Section-level gold labels.** Evaluation compares against canonical `(source path, section anchor)` locations, never chunk IDs (chunk IDs change with chunking strategy).
+- **Citations are validated.** The model cites source *tags* (`[S1]`); code maps tags to a source path and section URL. Any citation outside the supplied set is a hard failure that is logged and surfaced, never silently dropped.
 - **Config-driven ablations.** Chunker, embedder, retriever, fusion, reranker, generator are selected via a config object. No code edits to switch variants.
 - **Determinism in tests.** Unit/integration tests never call the network or download models. Use the fakes in section 6.
-- **Idempotent ingestion.** Same file hash → replace, never duplicate. A document is searchable only in status `indexed`.
+- **Idempotent ingestion.** Same source path and content hash → no duplicate; changed content at that path replaces the prior indexed version. A document is searchable only in status `indexed`.
 - **Type hints everywhere; `mypy --strict` passes** on `src/`.
 - **Secrets only via env vars.** Never commit keys. Provide `.env.example`.
 
 ### Must not
-- **Never fabricate** golden-set questions, gold pages, reference answers, benchmark numbers, or CV claims. Those are HUMAN-owned or must come from an actual run.
+- **Never fabricate** golden-set questions, gold sections, reference answers, benchmark numbers, or CV claims. Those are HUMAN-owned or must come from an actual run.
 - **Never edit `eval/baseline.json` or the frozen golden subset** to make CI pass. Baseline updates require an explicit `--update-baseline` flag and owner review.
 - Do not add LangChain / LlamaIndex / Haystack. Build the pipeline directly.
 - Do not add Celery, Redis, MinIO, Kubernetes, a frontend framework, or multi-tenancy. They are out of scope (section 12).
@@ -44,7 +44,8 @@ A document QA system over technical PDFs. Users (a single owner for now) ingest 
 | API | FastAPI + Pydantic v2 |
 | DB | PostgreSQL + `pgvector` (use the `pgvector/pgvector` Docker image, pin a tag) |
 | ORM/migrations | SQLAlchemy 2.0 + Alembic |
-| PDF extraction | PyMuPDF |
+| Source documents | Selected Markdown files from `redis/docs` (`content/`), pinned to a Git commit |
+| Document parsing | Native Markdown front matter, headings, anchors, and body text |
 | Embeddings | `sentence-transformers` (model: **HUMAN decision**, see P0-3) |
 | Reranker | cross-encoder via `sentence-transformers` (model: **HUMAN decision**) |
 | LLM | behind an `LLMClient` protocol (provider: **HUMAN decision**) |
@@ -69,7 +70,7 @@ Background jobs: **no queue**. Ingestion runs as a FastAPI background task / CLI
 │   ├── ideas.md              # parking lot for out-of-scope ideas
 │   └── results/              # committed eval reports (md + json)
 ├── data/
-│   ├── corpus/               # PDFs (gitignored if licensing unclear) + MANIFEST.md
+│   ├── corpus/               # selected Redis docs snapshot (gitignored until usage terms are confirmed) + MANIFEST.md
 │   └── golden/
 │       ├── golden.jsonl      # HUMAN-authored
 │       ├── split.json        # dev / heldout / ci_subset question ids
@@ -87,7 +88,7 @@ Background jobs: **no queue**. Ingestion runs as a FastAPI background task / CLI
 ├── tests/
 │   ├── unit/
 │   ├── integration/          # needs docker postgres; marker: integration
-│   ├── fixtures/             # tiny PDFs, tiny golden set
+│   ├── fixtures/             # tiny Markdown docs, tiny golden set
 │   └── property/
 └── eval/
     └── baseline.json         # committed metrics for the CI regression gate
@@ -102,7 +103,7 @@ Background jobs: **no queue**. Ingestion runs as a FastAPI background task / CLI
 - No global mutable state. Dependencies passed explicitly.
 - Public functions have docstrings stating inputs, outputs, and failure behavior.
 - Errors: define `IngestionError`, `RetrievalError`, `CitationError`, `ConfigError`. Never bare `except:`.
-- Page numbers are **1-based** everywhere (DB, API, golden set). Document it once in `docs/decisions.md`.
+- Preserve source paths, heading hierarchy, and section anchors through ingestion; citations link to the matching source file and heading at the recorded Git revision.
 
 ## 6. Core interfaces (implement exactly these shapes)
 
@@ -119,8 +120,8 @@ class Embedder(Protocol):
 class Hit:
     chunk_id: int
     doc_id: int
-    page_start: int
-    page_end: int
+    source_path: str
+    section_anchor: str
     score: float
     source: str            # "dense" | "lexical" | "fused" | "rerank" | ...
 
@@ -132,17 +133,25 @@ class Reranker(Protocol):
 
 # ingest/chunkers/base.py
 @dataclass(frozen=True)
+class DocumentSection:
+    source_path: str
+    section_anchor: str
+    heading_path: Sequence[str]
+    content: str
+    metadata: dict
+
+@dataclass(frozen=True)
 class ChunkSpec:
     content: str
-    page_start: int
-    page_end: int
-    section: str | None
+    source_path: str
+    section_anchor: str
+    heading_path: Sequence[str]
     chunk_index: int
     metadata: dict
 
 class Chunker(Protocol):
     name: str
-    def chunk(self, pages: Sequence[PageText]) -> list[ChunkSpec]: ...
+    def chunk(self, sections: Sequence[DocumentSection]) -> list[ChunkSpec]: ...
 
 # generate/llm.py
 class LLMClient(Protocol):
@@ -161,22 +170,25 @@ Alembic migration for the core tables. Embedding tables are created per model by
 
 ```sql
 documents(
-  id bigserial pk, filename text, sha256 text unique,
+  id bigserial pk, source_path text unique, source_url text,
+  source_revision text, sha256 text,
   status text check (status in
     ('uploaded','extracting','chunking','embedding','indexed','failed')),
-  error text null, page_count int null, created_at timestamptz default now()
+  error text null, created_at timestamptz default now()
 )
 
-pages(
+sections(
   id bigserial pk, document_id bigint fk on delete cascade,
-  page_number int, text text, image_path text null,
-  unique(document_id, page_number)
+  section_anchor text, heading_path text[], content text,
+  source_path text, source_url text,
+  unique(document_id, section_anchor)
 )
 
 chunks(
   id bigserial pk, document_id bigint fk on delete cascade,
   strategy text,              -- chunker name + params hash
-  chunk_index int, page_start int, page_end int, section text null,
+  section_id bigint fk references sections(id),
+  chunk_index int,
   content text, tsv tsvector, metadata jsonb default '{}'
 )
 -- GIN index on tsv; btree on (document_id, strategy)
@@ -212,26 +224,26 @@ eval_runs(
 `data/golden/golden.jsonl`, one object per line:
 
 ```json
-{"id":"q_001","question":"...","gold_pages":[{"doc":"file.pdf","page":12}],
+{"id":"q_001","question":"...","gold_locations":[{"path":"content/develop/example.md","anchor":"#getting-started"}],
  "gold_answer":"...","evidence_type":["text"],"difficulty":"easy","answerable":true,
- "qtype":"exact_term|paraphrase|multi_page|table|unanswerable"}
+ "qtype":"exact_term|paraphrase|multi_section|table|unanswerable"}
 ```
 `split.json` assigns each id to `dev`, `heldout`, or `ci_subset`. `heldout` is never used for tuning.
 
 Agents may write the **loader, validator and JSON schema** (P0-4) but must not author questions.
 
-### 8.2 Mapping retrieved chunks to pages
-A chunk covers pages `[page_start, page_end]`. A ranked list of chunks is converted to a ranked list of **unique pages**, keeping the first occurrence of each `(doc, page)`. All retrieval metrics run on that page list. Document this in `metrics.py`.
+### 8.2 Mapping retrieved chunks to source locations
+Each chunk belongs to a source document section identified by `(source_path, section_anchor)`. Convert a ranked list of chunks to a ranked list of **unique source locations**, keeping the first occurrence of each location. All retrieval metrics run on that list. Document this in `metrics.py`.
 
 ### 8.3 Metrics (pure functions, hand-verified tests required)
-Let `gold` be the set of gold `(doc, page)`, `ranked` the deduped page list.
+Let `gold` be the set of gold `(source_path, section_anchor)` locations and `ranked` the deduplicated location list.
 
 - `recall@K = |gold ∩ ranked[:K]| / |gold|`
 - `hit@K = 1 if gold ∩ ranked[:K] ≠ ∅ else 0`
 - `MRR = 1 / rank_of_first_gold` (0 if none)
 - `nDCG@K` with binary relevance, `DCG = Σ rel_i / log2(i+1)` (1-based `i`)
 - `RRF(d) = Σ_r 1 / (k + rank_r(d))`, ranks 1-based, default `k = 60`, configurable
-- **Answer-level (deterministic):** `citation_accuracy` = fraction of cited pages that are in `gold_pages`; `citation_validity` = fraction of citations that are in the supplied-source set (must be 1.0); `abstention_accuracy` over `answerable=false` (model said insufficient) and `answerable=true` (model answered).
+- **Answer-level (deterministic):** `citation_accuracy` = fraction of cited locations that are in `gold_locations`; `citation_validity` = fraction of citations that are in the supplied-source set (must be 1.0); `abstention_accuracy` over `answerable=false` (model said insufficient) and `answerable=true` (model answered).
 - **Answer-level (LLM-judged, optional):** faithfulness and relevance via `judge.py`. Report judge/human agreement on the owner's calibration sample; if not available, label results "uncalibrated".
 
 Unanswerable questions are excluded from retrieval metrics and included in abstention metrics.
@@ -255,17 +267,18 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 
 ### Phase 0: Foundations
 
-- [ ] **P0-1 Scaffold** [none]
+- [x] **P0-1 Scaffold** [none]
   - Spec: `pyproject.toml` (uv), ruff, mypy strict, pytest markers (`integration`, `slow`), `Makefile` with `make setup | lint | type | test | integration | check | eval`, `docker-compose.yml` (Postgres+pgvector), `.env.example`.
   - Done when: `make check` runs lint + mypy + unit tests green on an empty package.
 - [ ] **P0-2 CI** [P0-1]
   - Spec: GitHub Actions running `make check` and integration tests with a Postgres service container.
   - Done when: workflow green on main; badge in README placeholder.
 - [ ] **P0-3 Model and corpus decisions** HUMAN
-  - Owner decides: corpus (5-10 documents the owner can judge answers on), embedding model, reranker, LLM provider.
-  - Agent action: check the current leaderboard/model cards, summarize 2-3 candidates per slot with size, license, dimension, CPU feasibility; write options to `docs/decisions.md` for the owner to pick. Do not pick.
-- [ ] **P0-4 Golden-set tooling** [P0-1]
-  - Spec: Pydantic models + JSON schema for the golden format, loader, validator (every `gold_pages` entry must exist in the ingested corpus; ids unique; split coverage), CLI `python -m rag.eval.validate`.
+  - Corpus source chosen by owner: `git@github.com:redis/docs.git`. Owner selects 5–10 Markdown files from `content/` that they can judge answers on and confirms applicable usage/redistribution terms before copying.
+  - Record the repository URL, pinned commit, selected paths, and usage terms in `data/corpus/MANIFEST.md`. GitHub currently reports the repository license as `Other` / `NOASSERTION`; inspect its `LICENSE` and any applicable content terms rather than assuming a license.
+  - Owner also chooses the embedding model, reranker, and LLM provider. Agent action: check current leaderboard/model cards and summarize 2–3 candidates per slot with size, license, dimension, and CPU feasibility in `docs/decisions.md`. Do not choose for the owner.
+- [x] **P0-4 Golden-set tooling** [P0-1]
+  - Spec: Pydantic models + JSON schema for the golden format, loader, validator (every `gold_locations` entry must resolve to an ingested source path and section anchor; ids unique; split coverage), CLI `python -m raaag.eval.validate`.
   - Done when: validator passes on a 5-question fixture set and fails with clear messages on malformed ones.
 - [ ] **P0-5 Golden set v0** HUMAN [P0-3]
   - Owner writes 30 questions across all `qtype`s, ~10% unanswerable, and assigns splits.
@@ -275,23 +288,23 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [ ] **P1-1 Schema and migrations** [P0-1]
   - Spec: section 7 tables + `ensure_embedding_table`.
   - Done when: `alembic upgrade head` on a clean DB works; integration test creates an embedding table for dim 32 and a dim 384 and inserts/queries a vector.
-- [ ] **P1-2 Extraction** [P1-1]
-  - Spec: PyMuPDF per-page text + page count; handle encrypted, zero-page, corrupt PDFs with `IngestionError`. Save a rendered PNG per page to `data/pages/<doc>/<n>.png` (needed for citation previews).
-  - Done when: tests on fixture PDFs including malformed ones; no crash on any.
+- [ ] **P1-2 Documentation parsing** [P1-1]
+  - Spec: ingest only the owner-selected Markdown files from the pinned `redis/docs` revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute Hugo templates, shortcodes, scripts, or embedded code.
+  - Done when: tests cover representative Markdown/front matter/headings and malformed input; parsed sections retain stable anchors and source provenance.
 - [ ] **P1-3 Fixed-size chunker** [P1-2]
-  - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; record `page_start/page_end` (a chunk may span pages).
-  - Done when: property tests: every character belongs to ≥1 chunk, overlap respected, page ranges are valid.
+  - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; preserve source path and section anchor on every chunk; do not merge chunks across section boundaries.
+  - Done when: property tests: every character belongs to ≥1 chunk, overlap respected, and every chunk resolves to a valid source section.
 - [ ] **P1-4 Ingestion pipeline + state machine** [P1-1, P1-2, P1-3, embedder]
-  - Spec: section 7 atomicity rules; idempotent on `sha256`; CLI `python -m rag.ingest <path>`; API `POST /documents` and `GET /documents/{id}/status` using a background task.
+  - Spec: section 7 atomicity rules; idempotent by source path and content hash; CLI `python -m rag.ingest <path>` for a selected Markdown file; API `POST /documents` and `GET /documents/{id}/status` using a background task.
   - Done when: **failure-injection test**: `FakeEmbedder` raises on the Nth batch → document ends `failed`, zero chunk/embedding rows remain, retrieval returns nothing from it; re-running succeeds and yields no duplicates.
 - [ ] **P1-5 Dense retriever** [P1-4]
   - Spec: cosine distance via pgvector, HNSW index, `ef_search` configurable, filter `status='indexed'`. Also implement an **exact scan** mode for ANN recall comparison.
   - Done when: integration test with hand-built vectors returns the expected nearest neighbors; exact vs HNSW comparison script exists.
 - [ ] **P1-6 Prompt, generation, citation validation** [P1-5]
-  - Spec: context builder assigns `[S1..Sn]` tags with doc/page/type and enforces a token budget (drop lowest-ranked, dedupe overlapping chunks); LLM returns JSON `{answer, citations:[{tag}], insufficient_evidence}`; `cite.py` maps tags → `(doc, page)` and raises `CitationError` on unknown tags. Treat retrieved text as untrusted data (delimiters + instruction).
+  - Spec: context builder assigns `[S1..Sn]` tags with source path, heading, source URL, and type; enforces a token budget (drop lowest-ranked, dedupe overlapping chunks); LLM returns JSON `{answer, citations:[{tag}], insufficient_evidence}`; `cite.py` maps tags to validated source locations and raises `CitationError` on unknown tags. Treat retrieved text as untrusted data (delimiters + instruction).
   - Done when: tests with `FakeLLMClient` covering valid citation, unknown tag, no citation on a factual answer, insufficient-evidence response, malformed JSON (retry once, then fail clearly).
 - [ ] **P1-7 API** [P1-6]
-  - Spec: `POST /ask` (question → answer, citations with doc/page/page-image URL, retrieval trace id), `GET /pages/{doc}/{n}.png`. SSE streaming is optional; do not block on it.
+  - Spec: `POST /ask` (question → answer, citations with source path, section anchor, and source URL, retrieval trace id). SSE streaming is optional; do not block on it.
   - Done when: API tests with fakes; OpenAPI schema committed.
 - [ ] **P1-8 Eval harness + baseline run** [P0-4, P0-5, P1-6]
   - Spec: section 8 (metrics, run, report, compare). Run baseline = fixed-size chunks + dense only on `dev`.
@@ -304,14 +317,14 @@ Each task adds a variant behind config, adds tests, runs an eval, and commits th
 - [ ] **P2-1 Lexical retrieval** [P1-4]: Postgres FTS (`ts_rank`) retriever. Add a second implementation with real BM25 (own scoring over postings, or an extension if the owner approves). Note: `ts_rank` has no corpus-level IDF; verify in Postgres docs and record in `decisions.md`.
 - [ ] **P2-2 Fusion** [P1-5, P2-1]: RRF (pure function, property tests: missing docs, ties, empty lists, monotonicity in rank) and weighted-score fusion for comparison.
 - [ ] **P2-3 Reranker** [P2-2]: cross-encoder rerank of top-30 → top-8; record latency impact.
-- [ ] **P2-4 Chunkers** [P1-3]: recursive, structure-aware (headings/page boundaries/tables), semantic. Strategy name stored in `chunks.strategy`; multiple strategies coexist.
+- [ ] **P2-4 Chunkers** [P1-3]: recursive, structure-aware (headings/section boundaries/tables), semantic. Strategy name stored in `chunks.strategy`; multiple strategies coexist.
 - [ ] **P2-5 ANN vs exact** [P1-5]: script varying `ef_search`, reporting recall loss vs latency.
 - [ ] **P2-6 Query rewriting** [P2-2]: only after the raw-query baseline is recorded. Measure; keep only if it helps.
 - [ ] **P2-7 CI regression gate** [P1-8]: section 8.5.
 - [ ] **P2-8 Golden set growth** HUMAN: grow to 100+ questions; freeze `heldout`.
 - [ ] **P2-9 Ablation report** [P2-1..P2-8]: full matrix on `dev`, final chosen config evaluated **once** on `heldout`. Per-`qtype` breakdown required.
 - [ ] **P2-10 Judge calibration** HUMAN: owner grades ~30 answers; agent computes judge/human agreement and writes it up honestly.
-- [ ] **P2-11 Injection tests** [P1-6]: 5-10 adversarial documents (e.g. a page instructing the model to ignore its rules); measure whether answers or citations are influenced and report the result.
+- [ ] **P2-11 Injection tests** [P1-6]: 5-10 adversarial documents (e.g. a section instructing the model to ignore its rules); measure whether answers or citations are influenced and report the result.
 
 **Checkpoint (end of Phase 2): the project is complete enough for the CV.** Only the write-up (Phase 3) remains.
 
@@ -338,7 +351,7 @@ Each task adds a variant behind config, adds tests, runs an eval, and commits th
 
 ## 12. Out of scope (do not build; log in `docs/ideas.md`)
 
-Multimodal retrieval (OCR pipelines, figure captioning, page-image/ColPali-style retrieval), agentic retrieval loops, multi-tenancy/RBAC, Celery/Redis queues, MinIO/S3, Kubernetes, microservices, a JS frontend framework, Langfuse dashboards, malware scanning, fine-tuning models, LangChain/LlamaIndex ports (possible comparison at the very end only if the owner asks).
+Image/OCR-based retrieval, figure captioning, agentic retrieval loops, multi-tenancy/RBAC, Celery/Redis queues, MinIO/S3, Kubernetes, microservices, a JS frontend framework, Langfuse dashboards, malware scanning, fine-tuning models, LangChain/LlamaIndex ports (possible comparison at the very end only if the owner asks).
 
 ## 13. Owner decision log (fill in via `docs/decisions.md`)
 
