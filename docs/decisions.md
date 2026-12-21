@@ -29,3 +29,10 @@ References:
 [BGE-small model card](https://huggingface.co/BAAI/bge-small-en-v1.5) ·
 [Ettin 68M model card](https://huggingface.co/cross-encoder/ettin-reranker-68m-v1) ·
 [OpenRouter free-model limits](https://openrouter.ai/docs/api_reference/limits)
+
+## 2026-12-21: Initial pgvector HNSW settings
+
+- **Index settings:** HNSW `m=16`, `ef_construction=64`; query-time
+  `ef_search=40` by default and configurable per retriever. These are starting
+  settings for the baseline, not measured or tuned values. Use the exact-scan
+  comparison script to measure ANN recall and latency before changing them.

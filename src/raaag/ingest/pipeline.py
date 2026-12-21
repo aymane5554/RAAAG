@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +11,7 @@ from typing import cast
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from raaag.db.embeddings_tables import ensure_embedding_table
+from raaag.db.embeddings_tables import embedding_table_slug, ensure_embedding_table
 from raaag.db.models import Chunk, Document, Section
 from raaag.db.session import session_engine
 from raaag.embed.base import Embedder
@@ -172,7 +171,7 @@ class IngestionPipeline:
     ) -> None:
         if len(chunks) != len(vectors):
             raise IngestionError("chunk and embedding counts do not match")
-        slug = _embedding_slug(self.embedder.model_id)
+        slug = embedding_table_slug(self.embedder.model_id)
         engine = session_engine(self.session_factory)
         with engine.begin() as connection:
             embedding_table = ensure_embedding_table(connection, slug, self.embedder.dim)
@@ -250,15 +249,6 @@ class IngestionPipeline:
         if document is None:
             raise IngestionError(f"document {document_id} disappeared during ingestion")
         return document
-
-
-def _embedding_slug(model_id: str) -> str:
-    """Convert a configured model name to a bounded SQL-safe table suffix."""
-    slug = re.sub(r"[^a-z0-9_]", "_", model_id.lower()).strip("_")
-    slug = re.sub(r"_+", "_", slug)[:30].rstrip("_")
-    if not slug or not slug[0].isalnum():
-        slug = f"model_{slug}"
-    return slug
 
 
 def _json_metadata(metadata: dict[str, object]) -> dict[str, object]:

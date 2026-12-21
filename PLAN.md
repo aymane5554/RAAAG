@@ -297,7 +297,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-4 Ingestion pipeline + state machine** [P1-1, P1-2, P1-3, embedder]
   - Spec: section 7 atomicity rules; idempotent by source path and content hash; CLI `python -m raaag.ingest <path>` for a selected Markdown file; API `POST /documents` and `GET /documents/{id}/status` using a background task.
   - Done when: **failure-injection test**: `FakeEmbedder` raises on the Nth batch → document ends `failed`, zero chunk/embedding rows remain, retrieval returns nothing from it; re-running succeeds and yields no duplicates.
-- [ ] **P1-5 Dense retriever** [P1-4]
+- [x] **P1-5 Dense retriever** [P1-4]
   - Spec: cosine distance via pgvector, HNSW index, `ef_search` configurable, filter `status='indexed'`. Also implement an **exact scan** mode for ANN recall comparison.
   - Done when: integration test with hand-built vectors returns the expected nearest neighbors; exact vs HNSW comparison script exists.
 - [ ] **P1-6 Prompt, generation, citation validation** [P1-5]

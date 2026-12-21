@@ -12,6 +12,15 @@ from raaag.db.models import Base
 _SLUG_PATTERN = re.compile(r"[a-z0-9][a-z0-9_]{0,29}\Z")
 
 
+def embedding_table_slug(model_id: str) -> str:
+    """Convert a model identifier into a bounded SQL-safe table suffix."""
+    slug = re.sub(r"[^a-z0-9_]", "_", model_id.lower()).strip("_")
+    slug = re.sub(r"_+", "_", slug)[:30].rstrip("_")
+    if not slug or not slug[0].isalnum():
+        slug = f"model_{slug}"
+    return slug
+
+
 def ensure_embedding_table(connection: Connection, slug: str, dim: int) -> Table:
     """Create and return a fixed-dimension embedding table.
 
