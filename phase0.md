@@ -8,7 +8,7 @@ Source of truth: repository `PLAN.md`, Phase 0 (P0-1 through P0-5). Complete one
 - `make setup`, `make check`, and `make integration` have all passed locally.
 - The project uses the pinned Python version, uv, Ruff, strict mypy, pytest, and the planned Makefile targets.
 - Compose and CI use the pinned `pgvector/pgvector:pg16` service.
-- `.github/workflows/ci.yml` runs checks and PostgreSQL integration tests. The hosted workflow has not yet been run on the default branch.
+- `.github/workflows/ci.yml` runs checks and PostgreSQL integration tests. The owner confirmed it passes on the default branch, including the PostgreSQL integration job.
 - P0-4 uses synthetic fixtures; the real human-authored golden set is still empty.
 
 ## Recommended order
@@ -31,20 +31,21 @@ Source of truth: repository `PLAN.md`, Phase 0 (P0-1 through P0-5). Complete one
 
 **Agent implementation:** Add GitHub Actions to run `make check` and integration tests with a PostgreSQL service container. Keep CI tests offline/deterministic, and add the planned README badge placeholder if still desired.
 
-**Done when:** the workflow passes on the default branch and covers both the `make check` and PostgreSQL integration paths. The workflow is present and both commands pass locally; hosted verification is pending.
+**Done when:** the workflow passes on the default branch and covers both the `make check` and PostgreSQL integration paths. The owner confirmed hosted verification passes.
 
 ### 3. P0-3 — Model and corpus decisions (owner decision required)
 
 This is not an agent-selected implementation task. **You decide:**
-- The initial corpus (5–10 documents you have permission to use and can judge answers for).
+- The initial corpus; the owner has chosen to use the full local FastAPI snapshot.
 - Embedding model.
 - Reranker model.
 - LLM provider.
 
 Current status: the embedding, reranker, and LLM choices are recorded in
-`docs/decisions.md`. The owner has selected the official FastAPI GitHub
-repository as the corpus source. Its pinned revision, initial page subset, and
-applicable usage terms are not yet confirmed in the manifest.
+`docs/decisions.md`. The owner selected the official FastAPI GitHub repository
+and full 51-file local corpus, supplied pinned revision
+`deddb98ff24b5123941711ccd0612137c3638d5a`, and confirmed the MIT license.
+Verify local files against that revision during P1-2.
 
 **Agent support after you authorize research:** compare 2–3 current candidates per model/provider slot using current model cards/leaderboards; summarize size, license, embedding dimension where applicable, CPU feasibility, source links, and date in `docs/decisions.md`. Do not select a model/provider on your behalf.
 
@@ -66,16 +67,15 @@ applicable usage terms are not yet confirmed in the manifest.
 
 **Done when:** the real golden set and split validate using P0-4 tooling, and you have reviewed the labels/source pages for correctness.
 
-## Your immediate actions
+## Next phase
 
-1. Push the CI workflow and confirm it passes on the default branch.
-2. In `data/corpus/MANIFEST.md`, record the pinned FastAPI repository commit, choose the initial 5–10 Markdown pages, and confirm applicable usage/redistribution terms.
-3. Author and review the real golden questions and split assignments; then run `uv run python -m raaag.eval.validate`.
+Phase 0 is complete. During P1-2, verify that all 51 local corpus files
+correspond to the pinned FastAPI revision.
 
 ## Phase 0 exit checklist
 
 - [x] P0-1 `make check` and reproducible setup complete.
-- [ ] P0-2 CI passes check and PostgreSQL integration jobs.
-- [ ] P0-3 corpus/model/provider decisions documented by owner.
+- [x] P0-2 CI passes check and PostgreSQL integration jobs.
+- [x] P0-3 corpus/model/provider decisions documented by owner.
 - [x] P0-4 schema, loader, and validator pass fixture tests.
-- [ ] P0-5 owner-authored golden set and splits validate.
+- [x] P0-5 owner-reviewed golden set and splits validate.

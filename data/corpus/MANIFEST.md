@@ -4,19 +4,22 @@
 
 - Repository: [FastAPI](https://github.com/fastapi/fastapi)
 - Upstream documentation path: `docs/en/docs/`
-- Snapshot: the exact upstream commit used for this local snapshot has not yet
-  been recorded. Record the commit before using results as a reproducible
-  baseline; do not cite moving `master`/`main` content as a stable revision.
-- License and usage: review the repository license and any documentation-specific
-  terms before redistributing this snapshot. Permission and applicable terms
-  have not yet been confirmed by this manifest.
+- Snapshot: [`deddb98ff24b5123941711ccd0612137c3638d5a`](https://github.com/fastapi/fastapi/commit/deddb98ff24b5123941711ccd0612137c3638d5a).
+  Verify that all 51 local Markdown files match this revision before using
+  results as a reproducible baseline.
+- License and usage: the owner provided and confirmed the MIT License (MIT),
+  copyright © 2018 Sebastián Ramírez. Retain the copyright notice and
+  permission notice in all copies or substantial portions of the software and
+  documentation. No additional documentation-specific terms were identified
+  by the owner.
 
 ## Imported snapshot
 
-The local snapshot is a subset of the upstream FastAPI documentation. It
-currently contains 51 Markdown files under `fastapi/`. Record the selected
-initial 5–10 source paths and verify that the local files correspond to the
-pinned upstream revision before using them for evaluation.
+The owner has chosen to use the full local FastAPI documentation snapshot. It
+contains all 51 local Markdown files under `fastapi/`, mapped to the
+corresponding paths under upstream `docs/en/docs/`. Verify that the local files
+correspond to the pinned upstream revision during P1-2 before using them for
+evaluation.
 
 ## Processing notes
 
@@ -25,5 +28,5 @@ pinned upstream revision before using them for evaluation.
 - Preserve internal links consistently during parsing.
 - Treat Markdown content as untrusted input; do not execute templates,
   shortcodes, scripts, or embedded code while parsing.
-- Do not author or freeze golden labels until the corpus revision and selected
-  subset are recorded.
+- Preserve the MIT copyright and permission notices when redistributing this
+  snapshot.

@@ -23,8 +23,8 @@ separate from, and must never be copied into, `data/golden/golden.jsonl`.
 
 - [ ] Record the exact upstream FastAPI repository commit used for the local
   snapshot.
-- [ ] Choose and record the initial 5–10-document evaluation subset **before**
-  writing labels. The current local snapshot contains 51 Markdown files under
+- [ ] Confirm the corpus scope and record all source paths. The owner has chosen
+  to use the full local snapshot, which contains 51 Markdown files under
   `data/corpus/fastapi/`.
 - [ ] Confirm the chosen files and revision are the ones the evaluator will
   ingest. Do not silently change the corpus subset after labels are frozen.
@@ -236,7 +236,7 @@ single-line JSON object; do not include comments or extra keys.
 
 ## Review and validation checklist
 
-- [ ] Commit and selected corpus subset are recorded and unchanged.
+- [ ] Commit and full corpus scope are recorded and unchanged.
 - [ ] Every question is clear, answerable from the selected corpus or explicitly
   unanswerable, and assigned the policy-consistent qtype.
 - [ ] Every answerable record has the minimal complete locations; every

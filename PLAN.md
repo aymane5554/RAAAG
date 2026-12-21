@@ -270,17 +270,17 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P0-1 Scaffold** [none]
   - Spec: `pyproject.toml` (uv), ruff, mypy strict, pytest markers (`integration`, `slow`), `Makefile` with `make setup | lint | type | test | integration | check | eval`, `docker-compose.yml` (Postgres+pgvector), `.env.example`.
   - Done when: `make check` runs lint + mypy + unit tests green on an empty package.
-- [ ] **P0-2 CI** [P0-1]
+- [x] **P0-2 CI** [P0-1]
   - Spec: GitHub Actions running `make check` and integration tests with a Postgres service container.
   - Done when: workflow green on main; badge in README placeholder.
-- [ ] **P0-3 Model and corpus decisions** HUMAN
-  - Corpus source chosen by owner: FastAPI's official repository, `https://github.com/fastapi/fastapi`. Owner selects 5–10 Markdown files from `docs/en/docs/` that they can judge answers on and confirms applicable usage/redistribution terms before copying.
-  - Record the repository URL, pinned commit, selected paths, and usage terms in `data/corpus/MANIFEST.md`. Inspect the repository license and any applicable content terms rather than assuming a license.
+- [x] **P0-3 Model and corpus decisions** HUMAN
+  - Corpus source chosen by owner: FastAPI's official repository, `https://github.com/fastapi/fastapi`. Owner uses the full local snapshot of 51 Markdown files from `docs/en/docs/` and confirms applicable usage/redistribution terms before copying.
+  - Record the repository URL, pinned commit, complete set of source paths, and usage terms in `data/corpus/MANIFEST.md`. The owner confirmed MIT terms; retain the copyright and permission notice when redistributing. Verify local files against the pinned revision during P1-2.
   - Owner also chooses the embedding model, reranker, and LLM provider. Agent action: check current leaderboard/model cards and summarize 2–3 candidates per slot with size, license, dimension, and CPU feasibility in `docs/decisions.md`. Do not choose for the owner.
 - [x] **P0-4 Golden-set tooling** [P0-1]
   - Spec: Pydantic models + JSON schema for the golden format, loader, validator (every `gold_locations` entry must resolve to an ingested source path and section anchor; ids unique; split coverage), CLI `python -m raaag.eval.validate`.
   - Done when: validator passes on a 5-question fixture set and fails with clear messages on malformed ones.
-- [ ] **P0-5 Golden set v0** HUMAN [P0-3]
+- [x] **P0-5 Golden set v0** HUMAN [P0-3]
   - Owner writes 30 questions across all `qtype`s, ~10% unanswerable, and assigns splits.
 
 ### Phase 1: Baseline
@@ -289,7 +289,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
   - Spec: section 7 tables + `ensure_embedding_table`.
   - Done when: `alembic upgrade head` on a clean DB works; integration test creates an embedding table for dim 32 and a dim 384 and inserts/queries a vector.
 - [ ] **P1-2 Documentation parsing** [P1-1]
-  - Spec: ingest only the owner-selected Markdown files from the pinned FastAPI repository revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute templates, shortcodes, scripts, or embedded code.
+  - Spec: ingest all Markdown files in the owner's full local FastAPI corpus snapshot from the pinned repository revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute templates, shortcodes, scripts, or embedded code.
   - Done when: tests cover representative Markdown/front matter/headings and malformed input; parsed sections retain stable anchors and source provenance.
 - [ ] **P1-3 Fixed-size chunker** [P1-2]
   - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; preserve source path and section anchor on every chunk; do not merge chunks across section boundaries.
