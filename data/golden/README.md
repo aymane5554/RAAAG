@@ -21,14 +21,11 @@ separate from, and must never be copied into, `data/golden/golden.jsonl`.
 
 ## Before labeling
 
-- [ ] Record the exact upstream `redis/docs` commit used for the local snapshot.
+- [ ] Record the exact upstream FastAPI repository commit used for the local
+  snapshot.
 - [ ] Choose and record the initial 5–10-document evaluation subset **before**
-  writing labels. The current snapshot is larger than that proposed subset;
-  it includes 663 Markdown content files across `commands/`, `data-types/`,
-  `get-started/`, `pubsub/`, and `ai-agent-resources.md`.
-- [ ] Exclude `commands/AGENTS.md` and `commands/CLAUDE.md`: they are guidance
-  files, not Redis reference documentation. Images and the JSON data file are
-  not standalone text documents.
+  writing labels. The current local snapshot contains 51 Markdown files under
+  `data/corpus/fastapi/`.
 - [ ] Confirm the chosen files and revision are the ones the evaluator will
   ingest. Do not silently change the corpus subset after labels are frozen.
 

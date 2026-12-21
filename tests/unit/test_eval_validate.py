@@ -3,7 +3,13 @@ from pathlib import Path
 
 import pytest
 
-from raaag.eval.dataset import GoldenQuestion, GoldenSplits, load_dataset, validate_dataset
+from raaag.eval.dataset import (
+    GoldenQuestion,
+    GoldenSplits,
+    _section_anchors,
+    load_dataset,
+    validate_dataset,
+)
 from raaag.eval.validate import main
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "golden"
@@ -56,6 +62,12 @@ def test_validation_rejects_missing_section_anchor() -> None:
 
     with pytest.raises(ValueError, match="missing section anchor"):
         validate_dataset(dataset, FIXTURES / "corpus")
+
+
+def test_section_anchors_accept_spaced_explicit_ids() -> None:
+    page = Path("data/corpus/fastapi/background-tasks.md")
+
+    assert "background-tasks" in _section_anchors(page)
 
 
 def test_cli_reports_valid_fixture(capsys: pytest.CaptureFixture[str]) -> None:

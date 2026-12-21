@@ -13,7 +13,7 @@ Audience: AI coding agents (and the human owner). Read this whole file before to
 
 ## 1. Project in one paragraph
 
-A document QA system over technical documentation. The initial corpus is a selected set of Markdown documents from [`redis/docs`](https://github.com/redis/docs), pinned to a recorded Git revision. Users (a single owner for now) ask questions and get answers with **section-level citations validated in code**. The point of the project is not the app: it is a **measured retrieval pipeline**. Every stage (chunking, dense, lexical, fusion, rerank, query handling) is a swappable, config-driven component evaluated against a hand-labeled golden set, with results committed to the repo.
+A document QA system over technical documentation. The initial corpus is a selected set of Markdown documents from the official [FastAPI repository](https://github.com/fastapi/fastapi), pinned to a recorded Git revision. Users (a single owner for now) ask questions and get answers with **section-level citations validated in code**. The point of the project is not the app: it is a **measured retrieval pipeline**. Every stage (chunking, dense, lexical, fusion, rerank, query handling) is a swappable, config-driven component evaluated against a hand-labeled golden set, with results committed to the repo.
 
 ## 2. Hard rules (violating any of these is a bug)
 
@@ -44,7 +44,7 @@ A document QA system over technical documentation. The initial corpus is a selec
 | API | FastAPI + Pydantic v2 |
 | DB | PostgreSQL + `pgvector` (use the `pgvector/pgvector` Docker image, pin a tag) |
 | ORM/migrations | SQLAlchemy 2.0 + Alembic |
-| Source documents | Selected Markdown files from `redis/docs` (`content/`), pinned to a Git commit |
+| Source documents | Selected Markdown files from FastAPI's official repository (`docs/en/docs/`), pinned to a Git commit |
 | Document parsing | Native Markdown front matter, headings, anchors, and body text |
 | Embeddings | `sentence-transformers` (model: **HUMAN decision**, see P0-3) |
 | Reranker | cross-encoder via `sentence-transformers` (model: **HUMAN decision**) |
@@ -70,7 +70,7 @@ Background jobs: **no queue**. Ingestion runs as a FastAPI background task / CLI
 │   ├── ideas.md              # parking lot for out-of-scope ideas
 │   └── results/              # committed eval reports (md + json)
 ├── data/
-│   ├── corpus/               # selected Redis docs snapshot (gitignored until usage terms are confirmed) + MANIFEST.md
+│   ├── corpus/               # selected FastAPI docs snapshot + MANIFEST.md
 │   └── golden/
 │       ├── golden.jsonl      # HUMAN-authored
 │       ├── split.json        # dev / heldout / ci_subset question ids
@@ -274,8 +274,8 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
   - Spec: GitHub Actions running `make check` and integration tests with a Postgres service container.
   - Done when: workflow green on main; badge in README placeholder.
 - [ ] **P0-3 Model and corpus decisions** HUMAN
-  - Corpus source chosen by owner: `git@github.com:redis/docs.git`. Owner selects 5–10 Markdown files from `content/` that they can judge answers on and confirms applicable usage/redistribution terms before copying.
-  - Record the repository URL, pinned commit, selected paths, and usage terms in `data/corpus/MANIFEST.md`. GitHub currently reports the repository license as `Other` / `NOASSERTION`; inspect its `LICENSE` and any applicable content terms rather than assuming a license.
+  - Corpus source chosen by owner: FastAPI's official repository, `https://github.com/fastapi/fastapi`. Owner selects 5–10 Markdown files from `docs/en/docs/` that they can judge answers on and confirms applicable usage/redistribution terms before copying.
+  - Record the repository URL, pinned commit, selected paths, and usage terms in `data/corpus/MANIFEST.md`. Inspect the repository license and any applicable content terms rather than assuming a license.
   - Owner also chooses the embedding model, reranker, and LLM provider. Agent action: check current leaderboard/model cards and summarize 2–3 candidates per slot with size, license, dimension, and CPU feasibility in `docs/decisions.md`. Do not choose for the owner.
 - [x] **P0-4 Golden-set tooling** [P0-1]
   - Spec: Pydantic models + JSON schema for the golden format, loader, validator (every `gold_locations` entry must resolve to an ingested source path and section anchor; ids unique; split coverage), CLI `python -m raaag.eval.validate`.
@@ -289,7 +289,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
   - Spec: section 7 tables + `ensure_embedding_table`.
   - Done when: `alembic upgrade head` on a clean DB works; integration test creates an embedding table for dim 32 and a dim 384 and inserts/queries a vector.
 - [ ] **P1-2 Documentation parsing** [P1-1]
-  - Spec: ingest only the owner-selected Markdown files from the pinned `redis/docs` revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute Hugo templates, shortcodes, scripts, or embedded code.
+  - Spec: ingest only the owner-selected Markdown files from the pinned FastAPI repository revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute templates, shortcodes, scripts, or embedded code.
   - Done when: tests cover representative Markdown/front matter/headings and malformed input; parsed sections retain stable anchors and source provenance.
 - [ ] **P1-3 Fixed-size chunker** [P1-2]
   - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; preserve source path and section anchor on every chunk; do not merge chunks across section boundaries.

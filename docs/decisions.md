@@ -22,7 +22,7 @@ date, alternatives considered, and rationale.
   errors/rate limits, and verify structured-output behavior. This choice is
   for the demo, not a guarantee of production availability.
 - **Evaluation caveat:** These are initial choices, not claims of measured
-  performance on the Redis documentation corpus. Compare them on the
+  performance on the FastAPI documentation corpus. Compare them on the
   development golden set before treating them as optimal.
 
 References:

@@ -42,9 +42,9 @@ This is not an agent-selected implementation task. **You decide:**
 - LLM provider.
 
 Current status: the embedding, reranker, and LLM choices are recorded in
-`docs/decisions.md`. The corpus source is `redis/docs`, but its pinned revision,
-initial page subset, and applicable usage terms are not yet confirmed in the
-manifest.
+`docs/decisions.md`. The owner has selected the official FastAPI GitHub
+repository as the corpus source. Its pinned revision, initial page subset, and
+applicable usage terms are not yet confirmed in the manifest.
 
 **Agent support after you authorize research:** compare 2–3 current candidates per model/provider slot using current model cards/leaderboards; summarize size, license, embedding dimension where applicable, CPU feasibility, source links, and date in `docs/decisions.md`. Do not select a model/provider on your behalf.
 
@@ -69,7 +69,7 @@ manifest.
 ## Your immediate actions
 
 1. Push the CI workflow and confirm it passes on the default branch.
-2. In `data/corpus/MANIFEST.md`, record the pinned `redis/docs` commit, choose the initial 5–10 Markdown pages, and confirm applicable usage/redistribution terms.
+2. In `data/corpus/MANIFEST.md`, record the pinned FastAPI repository commit, choose the initial 5–10 Markdown pages, and confirm applicable usage/redistribution terms.
 3. Author and review the real golden questions and split assignments; then run `uv run python -m raaag.eval.validate`.
 
 ## Phase 0 exit checklist

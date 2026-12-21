@@ -182,7 +182,7 @@ def _section_anchors(page: Path) -> set[str]:
     counts: dict[str, int] = {}
     for heading in re.finditer(r"^#{1,6}\s+(.+?)\s*#*\s*$", text, flags=re.MULTILINE):
         title = heading.group(1).strip()
-        explicit_anchor = re.search(r"\s*\{#([^}]+)\}\s*$", title)
+        explicit_anchor = re.search(r"\s*\{\s*#([^}]+?)\s*\}\s*$", title)
         if explicit_anchor:
             anchors.add(explicit_anchor.group(1))
             continue
