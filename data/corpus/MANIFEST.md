@@ -5,8 +5,9 @@
 - Repository: [FastAPI](https://github.com/fastapi/fastapi)
 - Upstream documentation path: `docs/en/docs/`
 - Snapshot: [`deddb98ff24b5123941711ccd0612137c3638d5a`](https://github.com/fastapi/fastapi/commit/deddb98ff24b5123941711ccd0612137c3638d5a).
-  Verify that all 51 local Markdown files match this revision before using
-  results as a reproducible baseline.
+  Verified during P1-2: all 51 local Markdown files exactly match unique blobs
+  at this revision. The check used Git's blob SHA-1 (`blob <size>\0<content>`)
+  against the pinned commit tree.
 - License and usage: the owner provided and confirmed the MIT License (MIT),
   copyright © 2018 Sebastián Ramírez. Retain the copyright notice and
   permission notice in all copies or substantial portions of the software and
@@ -16,10 +17,11 @@
 ## Imported snapshot
 
 The owner has chosen to use the full local FastAPI documentation snapshot. It
-contains all 51 local Markdown files under `fastapi/`, mapped to the
-corresponding paths under upstream `docs/en/docs/`. Verify that the local files
-correspond to the pinned upstream revision during P1-2 before using them for
-evaluation.
+contains all 51 local Markdown files under `fastapi/`. Verified local paths map
+to the same relative paths below upstream `docs/en/docs/tutorial/` (for example,
+`fastapi/dependencies/index.md` maps to
+`docs/en/docs/tutorial/dependencies/index.md`). This mapping is used to
+construct commit-pinned citation URLs.
 
 ## Processing notes
 

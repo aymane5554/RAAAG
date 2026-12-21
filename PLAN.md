@@ -288,7 +288,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-1 Schema and migrations** [P0-1]
   - Spec: section 7 tables + `ensure_embedding_table`.
   - Done when: `alembic upgrade head` on a clean DB works; integration test creates an embedding table for dim 32 and a dim 384 and inserts/queries a vector.
-- [ ] **P1-2 Documentation parsing** [P1-1]
+- [x] **P1-2 Documentation parsing** [P1-1]
   - Spec: ingest all Markdown files in the owner's full local FastAPI corpus snapshot from the pinned repository revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute templates, shortcodes, scripts, or embedded code.
   - Done when: tests cover representative Markdown/front matter/headings and malformed input; parsed sections retain stable anchors and source provenance.
 - [ ] **P1-3 Fixed-size chunker** [P1-2]
