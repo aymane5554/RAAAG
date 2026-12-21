@@ -291,7 +291,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-2 Documentation parsing** [P1-1]
   - Spec: ingest all Markdown files in the owner's full local FastAPI corpus snapshot from the pinned repository revision. Parse front matter, headings, heading hierarchy, anchors, and body text into `DocumentSection` records; preserve source path and commit-pinned GitHub URL for citations. Treat Markdown content as untrusted input; do not execute templates, shortcodes, scripts, or embedded code.
   - Done when: tests cover representative Markdown/front matter/headings and malformed input; parsed sections retain stable anchors and source provenance.
-- [ ] **P1-3 Fixed-size chunker** [P1-2]
+- [x] **P1-3 Fixed-size chunker** [P1-2]
   - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; preserve source path and section anchor on every chunk; do not merge chunks across section boundaries.
   - Done when: property tests: every character belongs to ≥1 chunk, overlap respected, and every chunk resolves to a valid source section.
 - [ ] **P1-4 Ingestion pipeline + state machine** [P1-1, P1-2, P1-3, embedder]

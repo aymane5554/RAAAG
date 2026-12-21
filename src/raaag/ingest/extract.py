@@ -10,6 +10,8 @@ from urllib.parse import quote
 
 import yaml
 
+from raaag.ingest.chunkers.base import DocumentSection
+
 _HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 _EXPLICIT_ANCHOR_PATTERN = re.compile(r"\s*\{\s*#([^}]+?)\s*\}\s*$")
 _FRONT_MATTER_MARKER = "---"
@@ -17,17 +19,6 @@ _FRONT_MATTER_MARKER = "---"
 
 class IngestionError(ValueError):
     """Raised when a document cannot be safely parsed or lacks provenance."""
-
-
-@dataclass(frozen=True)
-class DocumentSection:
-    """A heading-scoped document section with its source provenance."""
-
-    source_path: str
-    section_anchor: str
-    heading_path: tuple[str, ...]
-    content: str
-    metadata: dict[str, Any]
 
 
 @dataclass(frozen=True)
