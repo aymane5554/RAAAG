@@ -36,7 +36,7 @@ def parse_markdown(
     text: str,
     *,
     source_path: str,
-    source_url: str,
+    source_url: str | None,
     source_revision: str,
 ) -> list[DocumentSection]:
     """Parse Markdown into heading sections without executing source content.
@@ -45,8 +45,8 @@ def parse_markdown(
     the golden-set validator's explicit-ID and duplicate-slug rules. A
     document without headings or with malformed front matter is rejected.
     """
-    if not source_path or not source_url or not source_revision:
-        raise IngestionError("source path, source URL, and source revision are required")
+    if not source_path or not source_revision:
+        raise IngestionError("source path and source revision are required")
 
     body, front_matter = _split_front_matter(text)
     lines = body.splitlines()
@@ -120,7 +120,7 @@ def parse_markdown_file(
     path: Path,
     *,
     source_path: str,
-    source_url: str,
+    source_url: str | None,
     source_revision: str,
 ) -> list[DocumentSection]:
     """Read and parse a UTF-8 Markdown file with explicit provenance."""

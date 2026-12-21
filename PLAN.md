@@ -249,12 +249,12 @@ Let `gold` be the set of gold `(source_path, section_anchor)` locations and `ran
 Unanswerable questions are excluded from retrieval metrics and included in abstention metrics.
 
 ### 8.4 Run output
-`python -m rag.eval.run --config configs/<name>.yaml --split dev` writes:
+`python -m raaag.eval.run --config configs/<name>.yaml --split dev` writes:
 - `docs/results/<run_id>.json` (config, git sha, metrics overall, metrics per `qtype`, per-question details, latency p50/p95, tokens)
 - `docs/results/<run_id>.md` (human-readable table)
 - a row in `eval_runs`
 
-`python -m rag.eval.compare <run_a> <run_b>` prints per-metric and per-`qtype` deltas.
+`python -m raaag.eval.compare <run_a> <run_b>` prints per-metric and per-`qtype` deltas.
 
 ### 8.5 CI regression gate
 - Runs on `ci_subset` over a tiny fixture corpus using a **small local embedder cached in CI** or the fake components where semantics are not needed.
@@ -294,8 +294,8 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-3 Fixed-size chunker** [P1-2]
   - Spec: token-count chunking (tokenizer = the chosen embedder's), configurable `size`, `overlap`; never produce empty chunks; preserve source path and section anchor on every chunk; do not merge chunks across section boundaries.
   - Done when: property tests: every character belongs to ≥1 chunk, overlap respected, and every chunk resolves to a valid source section.
-- [ ] **P1-4 Ingestion pipeline + state machine** [P1-1, P1-2, P1-3, embedder]
-  - Spec: section 7 atomicity rules; idempotent by source path and content hash; CLI `python -m rag.ingest <path>` for a selected Markdown file; API `POST /documents` and `GET /documents/{id}/status` using a background task.
+- [x] **P1-4 Ingestion pipeline + state machine** [P1-1, P1-2, P1-3, embedder]
+  - Spec: section 7 atomicity rules; idempotent by source path and content hash; CLI `python -m raaag.ingest <path>` for a selected Markdown file; API `POST /documents` and `GET /documents/{id}/status` using a background task.
   - Done when: **failure-injection test**: `FakeEmbedder` raises on the Nth batch → document ends `failed`, zero chunk/embedding rows remain, retrieval returns nothing from it; re-running succeeds and yields no duplicates.
 - [ ] **P1-5 Dense retriever** [P1-4]
   - Spec: cosine distance via pgvector, HNSW index, `ef_search` configurable, filter `status='indexed'`. Also implement an **exact scan** mode for ANN recall comparison.

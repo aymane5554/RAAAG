@@ -1,8 +1,11 @@
-.PHONY: setup lint type test test-unit integration test-integration check eval
+.PHONY: setup setup-models lint type test test-unit integration test-integration check eval
 
 setup:
 	@if [ ! -f .env ]; then cp .env.example .env; fi
 	uv sync --all-groups
+
+setup-models:
+	uv sync --all-groups --extra models
 
 lint:
 	uv run ruff check .
