@@ -300,7 +300,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-5 Dense retriever** [P1-4]
   - Spec: cosine distance via pgvector, HNSW index, `ef_search` configurable, filter `status='indexed'`. Also implement an **exact scan** mode for ANN recall comparison.
   - Done when: integration test with hand-built vectors returns the expected nearest neighbors; exact vs HNSW comparison script exists.
-- [ ] **P1-6 Prompt, generation, citation validation** [P1-5]
+- [x] **P1-6 Prompt, generation, citation validation** [P1-5]
   - Spec: context builder assigns `[S1..Sn]` tags with source path, heading, source URL, and type; enforces a token budget (drop lowest-ranked, dedupe overlapping chunks); LLM returns JSON `{answer, citations:[{tag}], insufficient_evidence}`; `cite.py` maps tags to validated source locations and raises `CitationError` on unknown tags. Treat retrieved text as untrusted data (delimiters + instruction).
   - Done when: tests with `FakeLLMClient` covering valid citation, unknown tag, no citation on a factual answer, insufficient-evidence response, malformed JSON (retry once, then fail clearly).
 - [ ] **P1-7 API** [P1-6]
