@@ -285,7 +285,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 
 ### Phase 1: Baseline
 
-- [ ] **P1-1 Schema and migrations** [P0-1]
+- [x] **P1-1 Schema and migrations** [P0-1]
   - Spec: section 7 tables + `ensure_embedding_table`.
   - Done when: `alembic upgrade head` on a clean DB works; integration test creates an embedding table for dim 32 and a dim 384 and inserts/queries a vector.
 - [ ] **P1-2 Documentation parsing** [P1-1]
