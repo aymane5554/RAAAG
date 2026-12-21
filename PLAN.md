@@ -303,7 +303,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-6 Prompt, generation, citation validation** [P1-5]
   - Spec: context builder assigns `[S1..Sn]` tags with source path, heading, source URL, and type; enforces a token budget (drop lowest-ranked, dedupe overlapping chunks); LLM returns JSON `{answer, citations:[{tag}], insufficient_evidence}`; `cite.py` maps tags to validated source locations and raises `CitationError` on unknown tags. Treat retrieved text as untrusted data (delimiters + instruction).
   - Done when: tests with `FakeLLMClient` covering valid citation, unknown tag, no citation on a factual answer, insufficient-evidence response, malformed JSON (retry once, then fail clearly).
-- [ ] **P1-7 API** [P1-6]
+- [x] **P1-7 API** [P1-6]
   - Spec: `POST /ask` (question → answer, citations with source path, section anchor, and source URL, retrieval trace id). SSE streaming is optional; do not block on it.
   - Done when: API tests with fakes; OpenAPI schema committed.
 - [ ] **P1-8 Eval harness + baseline run** [P0-4, P0-5, P1-6]

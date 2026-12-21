@@ -7,10 +7,16 @@ from collections.abc import Sequence
 class FakeEmbedder:
     """Produce stable vectors without model downloads or network access."""
 
-    def __init__(self, dim: int = 32, *, fail_on_call: int | None = None) -> None:
+    def __init__(
+        self,
+        dim: int = 32,
+        *,
+        fail_on_call: int | None = None,
+        model_id: str | None = None,
+    ) -> None:
         if dim < 1:
             raise ValueError("embedding dimension must be positive")
-        self.model_id = f"fake-hash-{dim}"
+        self.model_id = model_id or f"fake-hash-{dim}"
         self.dim = dim
         self.fail_on_call = fail_on_call
         self.calls = 0

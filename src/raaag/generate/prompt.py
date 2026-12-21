@@ -6,6 +6,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from raaag.db.models import Chunk, Document, Section
 from raaag.ingest.chunkers.base import OffsetTokenizer, TokenSpan
 from raaag.retrieve.base import Hit
 
@@ -117,6 +121,41 @@ def build_context(
 def build_user_prompt(question: str, context: ContextBundle) -> str:
     """Build the user message while keeping evidence in explicit delimiters."""
     return f"Question:\n{question}\n\nEvidence:\n{context.text or '(no evidence supplied)'}"
+
+
+def load_context_chunks(
+    session_factory: sessionmaker[Session],
+    hits: Sequence[Hit],
+) -> list[ContextChunk]:
+    """Load ranked chunk text and source metadata for already retrieved hits."""
+    if not hits:
+        return []
+    hit_by_id = {hit.chunk_id: hit for hit in hits}
+    with session_factory() as session:
+        rows = session.execute(
+            select(
+                Chunk.id,
+                Chunk.content,
+                Chunk.chunk_metadata,
+                Section.heading_path,
+                Section.source_url,
+            )
+            .join(Document, Document.id == Chunk.document_id)
+            .join(Section, Section.id == Chunk.section_id)
+            .where(Chunk.id.in_(hit_by_id), Document.status == "indexed")
+        )
+        chunks_by_id = {
+            row.id: ContextChunk(
+                hit=hit_by_id[row.id],
+                content=row.content,
+                heading_path=tuple(row.heading_path),
+                source_url=row.source_url,
+                content_type=str(row.chunk_metadata.get("content_type", "markdown")),
+                metadata=row.chunk_metadata,
+            )
+            for row in rows
+        }
+    return [chunks_by_id[hit.chunk_id] for hit in hits if hit.chunk_id in chunks_by_id]
 
 
 def _token_count(tokenizer: OffsetTokenizer, text: str) -> int:
