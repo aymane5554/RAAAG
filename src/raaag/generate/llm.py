@@ -69,16 +69,18 @@ class OpenRouterLLMClient:
 
     def __init__(
         self,
-        model: str = "nvidia/nemotron-3.5-lightning:free",
+        model: str | None = None,
         *,
         api_key: str | None = None,
         base_url: str = "https://openrouter.ai/api/v1/chat/completions",
         timeout_seconds: float = 60.0,
+        disable_reasoning: bool = True,
     ) -> None:
-        self.model = os.environ.get("LLM_MODEL", model)
+        self.model = model or os.environ.get("LLM_MODEL", "nvidia/nemotron-3.5-lightning:free")
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY", "")
         self.base_url = base_url
         self.timeout_seconds = timeout_seconds
+        self.disable_reasoning = disable_reasoning
 
     def complete(
         self,
@@ -91,7 +93,7 @@ class OpenRouterLLMClient:
         """Request JSON-formatted output and return provider usage data."""
         if not self.api_key:
             raise LLMClientError("OPENROUTER_API_KEY is required for generation")
-        payload = {
+        payload: dict[str, object] = {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": system},
@@ -101,6 +103,8 @@ class OpenRouterLLMClient:
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
+        if self.disable_reasoning:
+            payload["reasoning"] = {"enabled": False}
         started = perf_counter()
         try:
             response = httpx.post(
@@ -116,9 +120,14 @@ class OpenRouterLLMClient:
             )
             response.raise_for_status()
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
             if not isinstance(content, str):
-                raise LLMClientError("OpenRouter returned a non-text response")
+                finish_reason = choice.get("finish_reason")
+                raise LLMClientError(
+                    f"OpenRouter returned a non-text response "
+                    f"(type={type(content).__name__}, finish_reason={finish_reason!r})"
+                )
             usage = data.get("usage", {})
             return LLMResult(
                 text=content,

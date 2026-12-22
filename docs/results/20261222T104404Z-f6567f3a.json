@@ -1,0 +1,2337 @@
+{
+  "config": {
+    "chunk_overlap": 32,
+    "chunk_size": 256,
+    "chunker": "fixed_size",
+    "context_token_budget": 2048,
+    "corpus_root": "data/corpus",
+    "ef_search": 40,
+    "embedder_model": "BAAI/bge-small-en-v1.5",
+    "golden_path": "data/golden/golden.jsonl",
+    "llm_model": "nvidia/nemotron-3.5-lightning:free",
+    "max_tokens": 512,
+    "retriever": "dense",
+    "source_revision": "deddb98ff24b5123941711ccd0612137c3638d5a",
+    "split_path": "data/golden/split.json",
+    "top_k": 5
+  },
+  "git_sha": "6c337bfc812e3f1f7a83172635b6a969872aef41",
+  "latency_ms": {
+    "p50": 1689,
+    "p95": 4974
+  },
+  "metrics": {
+    "abstention_accuracy": 1.0,
+    "citation_accuracy": 0.42393162393162387,
+    "citation_validity": 1.0,
+    "hit@5": 0.8378378378378378,
+    "mrr": 0.4522522522522523,
+    "ndcg@5": 0.5488029562831684,
+    "recall@5": 0.8378378378378378
+  },
+  "per_qtype": {
+    "exact_term": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.44166666666666665,
+      "citation_validity": 1.0,
+      "hit@5": 0.8888888888888888,
+      "mrr": 0.5175925925925926,
+      "ndcg@5": 0.6092356488714106,
+      "question_count": 18,
+      "recall@5": 0.8888888888888888
+    },
+    "multi_section": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.0,
+      "citation_validity": 1.0,
+      "hit@5": 0.0,
+      "mrr": 0.0,
+      "ndcg@5": 0.0,
+      "question_count": 1,
+      "recall@5": 0.0
+    },
+    "paraphrase": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.4212962962962963,
+      "citation_validity": 1.0,
+      "hit@5": 0.8333333333333334,
+      "mrr": 0.41203703703703703,
+      "ndcg@5": 0.5188593168217689,
+      "question_count": 18,
+      "recall@5": 0.8333333333333334
+    },
+    "unanswerable": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.5,
+      "citation_validity": 1.0,
+      "question_count": 2
+    }
+  },
+  "per_question": {
+    "golden_003": {
+      "answer": "You can use Pydantic's `Field` to declare extra validations and metadata for model attributes, and also use `json_schema_extra` to pass additional JSON Schema metadata.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/body-fields.md",
+          "#recap"
+        ],
+        [
+          "fastapi/body-fields.md",
+          "#body-fields"
+        ]
+      ],
+      "generation_latency_ms": 1354,
+      "gold_locations": [
+        [
+          "fastapi/body-fields.md",
+          "#body-fields"
+        ]
+      ],
+      "input_tokens": 1511,
+      "insufficient_evidence": false,
+      "output_tokens": 76,
+      "qtype": "paraphrase",
+      "question": "How can extra validation or metadata be attached to fields in a request body model?",
+      "ranked_locations": [
+        [
+          "fastapi/body-fields.md",
+          "#recap"
+        ],
+        [
+          "fastapi/request-form-models.md",
+          "#combine-form-models"
+        ],
+        [
+          "fastapi/request-form-models.md",
+          "#form-models"
+        ],
+        [
+          "fastapi/body-fields.md",
+          "#body-fields"
+        ]
+      ],
+      "retrieval_latency_ms": 43,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0
+      }
+    },
+    "golden_004": {
+      "answer": "FastAPI allows path operations to accept multiple body parameters. When multiple body parameters are declared (e.g., two Pydantic models), FastAPI uses the parameter names as keys in the JSON body. The request body should be structured as a JSON object where each key corresponds to a declared parameter name, and its value is the respective data structure. Additionally, singular values can be received as part of the body, and bodies can be embedded under a specific key even with a single parameter declared.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/body-multiple-params.md",
+          "#multiple-body-parameters"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#body-multiple-parameters"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#recap"
+        ]
+      ],
+      "generation_latency_ms": 1858,
+      "gold_locations": [
+        [
+          "fastapi/body-multiple-params.md",
+          "#body-multiple-parameters"
+        ]
+      ],
+      "input_tokens": 1596,
+      "insufficient_evidence": false,
+      "output_tokens": 144,
+      "qtype": "paraphrase",
+      "question": "How can a path operation accept several related pieces of request-body data?",
+      "ranked_locations": [
+        [
+          "fastapi/body-multiple-params.md",
+          "#recap"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#mix-path-query-and-body-parameters"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#multiple-body-parameters"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#body-multiple-parameters"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#bigger-applications-multiple-files"
+        ]
+      ],
+      "retrieval_latency_ms": 38,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0
+      }
+    },
+    "golden_005": {
+      "answer": "FastAPI supports representing nested JSON data in request bodies using Pydantic models. Nested models can be used as attribute types, allowing arbitrarily deep nesting of JSON objects with specific attribute names, types, and validations. The framework reads the body as JSON, converts types, validates data, and provides editor support for all attributes including nested ones. It also generates JSON Schema definitions that become part of the OpenAPI schema used by automatic documentation UIs.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/body-nested-models.md",
+          "#use-the-submodel-as-a-type"
+        ],
+        [
+          "fastapi/body-nested-models.md",
+          "#nested-models"
+        ],
+        [
+          "fastapi/body.md",
+          "#results"
+        ]
+      ],
+      "generation_latency_ms": 1933,
+      "gold_locations": [
+        [
+          "fastapi/body-nested-models.md",
+          "#body-nested-models"
+        ]
+      ],
+      "input_tokens": 1723,
+      "insufficient_evidence": false,
+      "output_tokens": 136,
+      "qtype": "paraphrase",
+      "question": "What does FastAPI support for representing nested JSON data in request bodies?",
+      "ranked_locations": [
+        [
+          "fastapi/body.md",
+          "#results"
+        ],
+        [
+          "fastapi/body.md",
+          "#request-body"
+        ],
+        [
+          "fastapi/body-nested-models.md",
+          "#use-the-submodel-as-a-type"
+        ],
+        [
+          "fastapi/body-nested-models.md",
+          "#nested-models"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#body-multiple-parameters"
+        ]
+      ],
+      "retrieval_latency_ms": 58,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_008": {
+      "answer": "Related cookie values can be declared together by creating a Pydantic model with cookie fields, then declaring the parameter as `Cookie` in the path operation function. This allows reusing the model across multiple places and declaring validations and metadata for all parameters at once. The model's `extra` configuration controls whether cookies outside the model are rejected (`extra=\"forbid\"`) or included as extras (`extra=\"allow\"`).",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/cookie-param-models.md",
+          "#cookie-parameter-models"
+        ],
+        [
+          "fastapi/cookie-param-models.md",
+          "#combine-parameter-models"
+        ]
+      ],
+      "generation_latency_ms": 1821,
+      "gold_locations": [
+        [
+          "fastapi/cookie-param-models.md",
+          "#cookie-parameter-models"
+        ]
+      ],
+      "input_tokens": 1466,
+      "insufficient_evidence": false,
+      "output_tokens": 125,
+      "qtype": "paraphrase",
+      "question": "How can related cookie values be declared and validated together?",
+      "ranked_locations": [
+        [
+          "fastapi/cookie-param-models.md",
+          "#cookie-parameter-models"
+        ],
+        [
+          "fastapi/cookie-params.md",
+          "#declare-cookie-parameters"
+        ],
+        [
+          "fastapi/cookie-params.md",
+          "#recap"
+        ],
+        [
+          "fastapi/cookie-params.md",
+          "#cookie-parameters"
+        ],
+        [
+          "fastapi/cookie-param-models.md",
+          "#combine-parameter-models"
+        ]
+      ],
+      "retrieval_latency_ms": 33,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_010": {
+      "answer": "CORS controls cross-origin HTTP requests made by browsers to web servers, determining whether a frontend JavaScript application on one origin can communicate with a backend on a different origin. It manages access to resources across domain boundaries by configuring allowed origins, methods, headers, and credential handling.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/cors.md",
+          "#cors-cross-origin-resource-sharing"
+        ]
+      ],
+      "generation_latency_ms": 1431,
+      "gold_locations": [
+        [
+          "fastapi/cors.md",
+          "#cors-cross-origin-resource-sharing"
+        ]
+      ],
+      "input_tokens": 1580,
+      "insufficient_evidence": false,
+      "output_tokens": 94,
+      "qtype": "exact_term",
+      "question": "What does CORS control for a web application?",
+      "ranked_locations": [
+        [
+          "fastapi/cors.md",
+          "#cors-cross-origin-resource-sharing"
+        ],
+        [
+          "fastapi/cors.md",
+          "#use-corsmiddleware"
+        ],
+        [
+          "fastapi/cors.md",
+          "#cors-preflight-requests"
+        ]
+      ],
+      "retrieval_latency_ms": 41,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_011": {
+      "answer": "You can debug a running FastAPI application locally by running the Uvicorn server directly from your code and connecting a debugger (such as VS Code or PyCharm) to it. In VS Code, use the \"Python: Current File (Integrated Terminal)\" debug configuration; in PyCharm, select \"Debug...\" from the Run menu and choose the file to debug. Alternatively, you can use the `fastapi dev` command with `--entrypoint` or a direct path, then attach your editor's debugger to the running process.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/debugging.md",
+          "#run-your-code-with-your-debugger"
+        ],
+        [
+          "fastapi/debugging.md",
+          "#debugging"
+        ]
+      ],
+      "generation_latency_ms": 2427,
+      "gold_locations": [
+        [
+          "fastapi/debugging.md",
+          "#debugging"
+        ]
+      ],
+      "input_tokens": 1507,
+      "insufficient_evidence": false,
+      "output_tokens": 150,
+      "qtype": "paraphrase",
+      "question": "How can you debug a FastAPI application while it is running locally?",
+      "ranked_locations": [
+        [
+          "fastapi/debugging.md",
+          "#run-your-code-with-your-debugger"
+        ],
+        [
+          "fastapi/debugging.md",
+          "#debugging"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#configure-the-entrypoint-in-pyproject-toml"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#fastapi-dev-with-path-or-with-entrypoint-cli-option"
+        ]
+      ],
+      "retrieval_latency_ms": 36,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_012": {
+      "answer": "Yes, a class can be used as a FastAPI dependency. FastAPI checks that a dependency is a \"callable\" (function, class, or anything else) and analyzes its parameters the same way as path operation functions.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies_1"
+        ],
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies"
+        ]
+      ],
+      "generation_latency_ms": 1596,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies"
+        ]
+      ],
+      "input_tokens": 1641,
+      "insufficient_evidence": false,
+      "output_tokens": 92,
+      "qtype": "paraphrase",
+      "question": "Can a class be used as a FastAPI dependency, or must dependencies be functions?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies_1"
+        ],
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#import-fastapi"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "retrieval_latency_ms": 51,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_013": {
+      "answer": "When `Depends()` is added to a path operation decorator rather than its function signature, the dependencies are still executed/solved, but their return values are not passed to the path operation function. This allows dependencies to run (e.g., for authentication or validation) without cluttering the function signature with unused parameters, which also helps avoid editor/tooling errors about unused parameters.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#add-dependencies-to-the-path-operation-decorator"
+        ],
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#dependencies-in-path-operation-decorators"
+        ]
+      ],
+      "generation_latency_ms": 1790,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#dependencies-in-path-operation-decorators"
+        ]
+      ],
+      "input_tokens": 1863,
+      "insufficient_evidence": false,
+      "output_tokens": 121,
+      "qtype": "paraphrase",
+      "question": "What happens when `Depends()` is added to a path operation decorator rather than its function signature?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#add-dependencies-to-the-path-operation-decorator"
+        ],
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#dependencies-in-path-operation-decorators"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#declare-the-dependency-in-the-dependant"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "retrieval_latency_ms": 48,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_015": {
+      "answer": "To apply a dependency to every path operation in a FastAPI application, add the dependency to the FastAPI() constructor using the dependencies parameter. This registers the dependency as a global dependency that FastAPI will execute before each path operation function. The dependency can be any valid dependable (function, class, etc.) passed to Depends().",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#global-dependencies"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#simple-usage"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "generation_latency_ms": 1653,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/global-dependencies.md",
+          "#global-dependencies"
+        ]
+      ],
+      "input_tokens": 1397,
+      "insufficient_evidence": false,
+      "output_tokens": 114,
+      "qtype": "paraphrase",
+      "question": "How can a dependency be applied to every path operation in a FastAPI application?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#global-dependencies"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#simple-usage"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#integrated-with-openapi_1"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "retrieval_latency_ms": 36,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_016": {
+      "answer": "Dependency injection lets a FastAPI path operation declare things that it requires to work and use, such as shared logic, database connections, security, authentication, and role requirements. FastAPI then takes care of executing those dependencies and injecting the results into the path operation function.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/index.md",
+          "#what-is-dependency-injection"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "generation_latency_ms": 1284,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "input_tokens": 1489,
+      "insufficient_evidence": false,
+      "output_tokens": 92,
+      "qtype": "exact_term",
+      "question": "What does dependency injection let a FastAPI path operation declare?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/index.md",
+          "#simple-usage"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#what-is-dependency-injection"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#integrated-with-openapi_1"
+        ]
+      ],
+      "retrieval_latency_ms": 31,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_017": {
+      "answer": "Yes, one FastAPI dependency can depend on another dependency. FastAPI automatically resolves dependencies in a chain, where a dependency can have its own dependencies that are resolved first before being passed to the dependent function. This is demonstrated in the sub-dependencies documentation where `query_extractor` is resolved first and its results passed to `query_or_cookie_extractor`.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#use-the-dependency"
+        ],
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#using-the-same-dependency-multiple-times"
+        ]
+      ],
+      "generation_latency_ms": 1983,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#sub-dependencies"
+        ]
+      ],
+      "input_tokens": 1598,
+      "insufficient_evidence": false,
+      "output_tokens": 112,
+      "qtype": "paraphrase",
+      "question": "Can one FastAPI dependency itself depend on another dependency?",
+      "ranked_locations": [
+        [
+          "fastapi/bigger-applications.md",
+          "#import-fastapi"
+        ],
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#use-the-dependency"
+        ],
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies_1"
+        ],
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#using-the-same-dependency-multiple-times"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#dependencies"
+        ]
+      ],
+      "retrieval_latency_ms": 33,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_019": {
+      "answer": "FastAPI can handle Python types such as int, float, str, bool, and Pydantic models for request bodies. It also supports path operation function parameters that are interpreted as query parameters if they are of singular types (int, float, str, bool, etc.), and Pydantic models for request bodies. Additionally, FastAPI supports type conversion from strings to Python types like int and float, and allows optional parameters using str | None.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/path-params.md",
+          "#data-conversion"
+        ],
+        [
+          "fastapi/body.md",
+          "#request-body-path-query-parameters"
+        ],
+        [
+          "fastapi/body.md",
+          "#results"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#path-parameters"
+        ]
+      ],
+      "generation_latency_ms": 1817,
+      "gold_locations": [
+        [
+          "fastapi/extra-data-types.md",
+          "#extra-data-types"
+        ]
+      ],
+      "input_tokens": 1695,
+      "insufficient_evidence": false,
+      "output_tokens": 148,
+      "qtype": "exact_term",
+      "question": "Besides strings and numbers, what kinds of Python values can FastAPI handle as parameter types?",
+      "ranked_locations": [
+        [
+          "fastapi/path-params.md",
+          "#data-conversion"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#query-parameters-and-string-validations"
+        ],
+        [
+          "fastapi/body.md",
+          "#request-body-path-query-parameters"
+        ],
+        [
+          "fastapi/body.md",
+          "#results"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#path-parameters"
+        ]
+      ],
+      "retrieval_latency_ms": 46,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_021": {
+      "answer": "fastapi dev",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/first-steps.md",
+          "#recap"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#first-steps"
+        ]
+      ],
+      "generation_latency_ms": 2496,
+      "gold_locations": [
+        [
+          "fastapi/first-steps.md",
+          "#first-steps"
+        ]
+      ],
+      "input_tokens": 1414,
+      "insufficient_evidence": false,
+      "output_tokens": 50,
+      "qtype": "exact_term",
+      "question": "What command does the FastAPI first-steps guide use to start the development server?",
+      "ranked_locations": [
+        [
+          "fastapi/first-steps.md",
+          "#fastapi-dev-with-path-or-with-entrypoint-cli-option"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#recap"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#first-steps"
+        ]
+      ],
+      "retrieval_latency_ms": 35,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_022": {
+      "answer": "To serve a built single-page frontend in FastAPI while keeping API routes available, use the `app.frontend()` method with `fallback=\"index.html\"`. This configures FastAPI to serve the frontend's `index.html` for direct URL access (client-side routing), while API routes take priority and are unaffected. The frontend files (e.g., from a `dist/` directory) are served only when no matching API route exists, and only for `GET`/`HEAD` requests accepting HTML. Other methods (e.g., `POST`, `PUT`) to fallback paths return `404`.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/frontend.md",
+          "#frontend"
+        ]
+      ],
+      "generation_latency_ms": 4928,
+      "gold_locations": [
+        [
+          "fastapi/frontend.md",
+          "#frontend"
+        ]
+      ],
+      "input_tokens": 1656,
+      "insufficient_evidence": false,
+      "output_tokens": 163,
+      "qtype": "paraphrase",
+      "question": "How can a FastAPI application serve a built single-page frontend while keeping API routes available?",
+      "ranked_locations": [
+        [
+          "fastapi/frontend.md",
+          "#client-side-routing"
+        ],
+        [
+          "fastapi/frontend.md",
+          "#frontend"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#the-main-fastapi"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#bigger-applications-multiple-files"
+        ]
+      ],
+      "retrieval_latency_ms": 46,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_024": {
+      "answer": "You can combine several related request headers into one validated parameter by defining them in a Pydantic model and declaring the parameter as `Header`. FastAPI extracts and validates each header field from the request and provides the Pydantic model. You can also combine multiple header parameter models using the `combine-parameter-models` approach, where each model is extracted and validated independently, and their `extra` configuration applies to all header parameters across models.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/header-param-models.md",
+          "#header-parameter-models"
+        ]
+      ],
+      "generation_latency_ms": 3572,
+      "gold_locations": [
+        [
+          "fastapi/header-param-models.md",
+          "#header-parameter-models"
+        ]
+      ],
+      "input_tokens": 1645,
+      "insufficient_evidence": false,
+      "output_tokens": 129,
+      "qtype": "paraphrase",
+      "question": "How can several related request headers be represented by one validated parameter?",
+      "ranked_locations": [
+        [
+          "fastapi/header-param-models.md",
+          "#combine-parameter-models"
+        ],
+        [
+          "fastapi/header-param-models.md",
+          "#header-parameter-models"
+        ],
+        [
+          "fastapi/header-params.md",
+          "#declare-header-parameters"
+        ],
+        [
+          "fastapi/query-param-models.md",
+          "#combine-parameter-models"
+        ]
+      ],
+      "retrieval_latency_ms": 31,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_025": {
+      "answer": "To declare header parameters, you must use the `Header` function because otherwise the parameters would be interpreted as query parameters. `Header` is a \"sister\" class of `Path`, `Query` and `Cookie`, and when imported from FastAPI, it is actually a function that returns a special class designed for headers. Using `Header` ensures the parameter is correctly recognized as an HTTP header rather than a query parameter.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/header-params.md",
+          "#declare-header-parameters"
+        ],
+        [
+          "fastapi/header-params.md",
+          "#header-parameters"
+        ]
+      ],
+      "generation_latency_ms": 1870,
+      "gold_locations": [
+        [
+          "fastapi/header-params.md",
+          "#header-parameters"
+        ]
+      ],
+      "input_tokens": 1399,
+      "insufficient_evidence": false,
+      "output_tokens": 132,
+      "qtype": "exact_term",
+      "question": "Why should `Header` be used when declaring a header parameter instead of leaving it as a regular function parameter?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#add-dependencies-to-the-path-operation-decorator"
+        ],
+        [
+          "fastapi/header-params.md",
+          "#declare-header-parameters"
+        ],
+        [
+          "fastapi/header-params.md",
+          "#header-parameters"
+        ],
+        [
+          "fastapi/header-params.md",
+          "#recap"
+        ]
+      ],
+      "retrieval_latency_ms": 40,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_026": {
+      "answer": "The FastAPI tutorial guide is intended to provide a step-by-step learning experience that demonstrates how to use FastAPI with most of its features. It is structured to gradually build on previous sections while allowing users to jump to specific topics to solve their API needs. The guide serves as both an interactive tutorial and a future reference, with all code blocks being directly copyable and tested. It covers fundamental concepts like importing FastAPI, creating an app instance, defining path operations, and advanced topics like debugging and dependencies.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/index.md",
+          "#tutorial-user-guide"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#recap-step-by-step"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#first-steps"
+        ]
+      ],
+      "generation_latency_ms": 1655,
+      "gold_locations": [
+        [
+          "fastapi/index.md",
+          "#tutorial-user-guide"
+        ]
+      ],
+      "input_tokens": 1411,
+      "insufficient_evidence": false,
+      "output_tokens": 147,
+      "qtype": "paraphrase",
+      "question": "What is the FastAPI tutorial guide intended to provide?",
+      "ranked_locations": [
+        [
+          "fastapi/index.md",
+          "#tutorial-user-guide"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#recap-step-by-step"
+        ],
+        [
+          "fastapi/debugging.md",
+          "#run-your-code-with-your-debugger"
+        ],
+        [
+          "fastapi/dependencies/classes-as-dependencies.md",
+          "#classes-as-dependencies"
+        ],
+        [
+          "fastapi/first-steps.md",
+          "#first-steps"
+        ]
+      ],
+      "retrieval_latency_ms": 36,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_028": {
+      "answer": "FastAPI middleware runs on every request before path operation processing and on every response before returning it. Specifically, middleware executes after request reception but before the path operation, and after the path operation generates a response but before returning it to the client. When multiple middlewares are stacked, they execute in reverse order on request (last added runs first) and forward order on response (first added runs first).",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/middleware.md",
+          "#middleware"
+        ]
+      ],
+      "generation_latency_ms": 1530,
+      "gold_locations": [
+        [
+          "fastapi/middleware.md",
+          "#middleware"
+        ]
+      ],
+      "input_tokens": 1507,
+      "insufficient_evidence": false,
+      "output_tokens": 119,
+      "qtype": "exact_term",
+      "question": "At what stages of a request-response cycle can FastAPI middleware run?",
+      "ranked_locations": [
+        [
+          "fastapi/middleware.md",
+          "#middleware"
+        ],
+        [
+          "fastapi/frontend.md",
+          "#dependencies-and-middleware"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/index.md",
+          "#first-steps"
+        ]
+      ],
+      "retrieval_latency_ms": 41,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_029": {
+      "answer": "in the decorator",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ]
+      ],
+      "generation_latency_ms": 1357,
+      "gold_locations": [
+        [
+          "fastapi/path-operation-configuration.md",
+          "#path-operation-configuration"
+        ]
+      ],
+      "input_tokens": 1608,
+      "insufficient_evidence": false,
+      "output_tokens": 43,
+      "qtype": "exact_term",
+      "question": "Where should a response status code be configured: in the path operation function or its decorator?",
+      "ranked_locations": [
+        [
+          "fastapi/path-operation-configuration.md",
+          "#path-operation-configuration"
+        ],
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-description"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ]
+      ],
+      "retrieval_latency_ms": 35,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_031": {
+      "answer": "FastAPI converts typed path parameters from the URL using type declarations in the path operation function signature. When a parameter is declared with a type (e.g., `int`), FastAPI automatically parses the string value from the URL into that Python type. For path parameters that contain literal path separators (like `/`), the `:path` syntax from Starlette is used (e.g., `{file_path:path}`) to allow the parameter to capture the entire remaining URL path.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/path-params.md",
+          "#data-conversion"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#path-parameters-containing-paths"
+        ]
+      ],
+      "generation_latency_ms": 1923,
+      "gold_locations": [
+        [
+          "fastapi/path-params.md",
+          "#path-parameters"
+        ]
+      ],
+      "input_tokens": 1472,
+      "insufficient_evidence": false,
+      "output_tokens": 135,
+      "qtype": "paraphrase",
+      "question": "How does FastAPI convert a typed path parameter from the URL?",
+      "ranked_locations": [
+        [
+          "fastapi/path-params.md",
+          "#path-parameters-containing-paths"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#path-parameters"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#documentation"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#openapi-support"
+        ],
+        [
+          "fastapi/path-params.md",
+          "#data-conversion"
+        ]
+      ],
+      "retrieval_latency_ms": 44,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_032": {
+      "answer": "A group of related query parameters can share validation and metadata definitions by defining them in a Pydantic model. This model can then be reused across multiple places and dependencies, allowing centralized declaration of validations and metadata for all parameters at once.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/query-param-models.md",
+          "#query-parameter-models"
+        ]
+      ],
+      "generation_latency_ms": 1056,
+      "gold_locations": [
+        [
+          "fastapi/query-param-models.md",
+          "#query-parameter-models"
+        ]
+      ],
+      "input_tokens": 1858,
+      "insufficient_evidence": false,
+      "output_tokens": 87,
+      "qtype": "paraphrase",
+      "question": "How can a group of related query parameters share validation and metadata definitions?",
+      "ranked_locations": [
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#recap"
+        ],
+        [
+          "fastapi/query-param-models.md",
+          "#combine-parameter-models"
+        ],
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#path-parameters-and-numeric-validations"
+        ],
+        [
+          "fastapi/query-param-models.md",
+          "#query-parameter-models"
+        ]
+      ],
+      "retrieval_latency_ms": 43,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0
+      }
+    },
+    "golden_033": {
+      "answer": "To limit the length of an optional string query parameter, use the `max_length` parameter from FastAPI's `Query()` function. For optional parameters, set the default to `None` using `Query(default=None)` and specify `max_length` to enforce the character limit. Example: `q: str | None = Query(default=None, max_length=50)`.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/query-params-str-validations.md",
+          "#query-parameters-and-string-validations"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#add-query-to-annotated-in-the-q-parameter"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#default-values"
+        ]
+      ],
+      "generation_latency_ms": 1777,
+      "gold_locations": [
+        [
+          "fastapi/query-params-str-validations.md",
+          "#query-parameters-and-string-validations"
+        ]
+      ],
+      "input_tokens": 1525,
+      "insufficient_evidence": false,
+      "output_tokens": 122,
+      "qtype": "paraphrase",
+      "question": "How can you limit the length of an optional string query parameter when it is supplied?",
+      "ranked_locations": [
+        [
+          "fastapi/query-params-str-validations.md",
+          "#add-more-validations"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#query-parameters"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#query-parameters-and-string-validations"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#add-query-to-annotated-in-the-q-parameter"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#default-values"
+        ]
+      ],
+      "retrieval_latency_ms": 45,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_034": {
+      "answer": "FastAPI decides an ordinary function parameter is a query parameter if it is not declared as a path parameter and its type is a singular type (like int, float, str, bool).",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/body.md",
+          "#request-body-path-query-parameters"
+        ],
+        [
+          "fastapi/body.md",
+          "#request-body"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#query-parameters"
+        ]
+      ],
+      "generation_latency_ms": 1046,
+      "gold_locations": [
+        [
+          "fastapi/query-params.md",
+          "#query-parameters"
+        ]
+      ],
+      "input_tokens": 1674,
+      "insufficient_evidence": false,
+      "output_tokens": 84,
+      "qtype": "exact_term",
+      "question": "How does FastAPI decide whether an ordinary function parameter is a query parameter?",
+      "ranked_locations": [
+        [
+          "fastapi/body.md",
+          "#request-body-path-query-parameters"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#optional-parameters"
+        ],
+        [
+          "fastapi/body.md",
+          "#request-body"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#alternative-old-query-as-the-default-value"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#query-parameters"
+        ]
+      ],
+      "retrieval_latency_ms": 45,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.2,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0
+      }
+    },
+    "golden_035": {
+      "answer": "python-multipart",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/request-files.md",
+          "#request-files"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ]
+      ],
+      "generation_latency_ms": 848,
+      "gold_locations": [
+        [
+          "fastapi/request-files.md",
+          "#request-files"
+        ]
+      ],
+      "input_tokens": 1398,
+      "insufficient_evidence": false,
+      "output_tokens": 44,
+      "qtype": "exact_term",
+      "question": "What extra package does the FastAPI guide require for receiving uploaded files?",
+      "ranked_locations": [
+        [
+          "fastapi/request-files.md",
+          "#import-file"
+        ],
+        [
+          "fastapi/request-forms-and-files.md",
+          "#request-forms-and-files"
+        ],
+        [
+          "fastapi/testing.md",
+          "#extended-fastapi-app-file"
+        ],
+        [
+          "fastapi/request-files.md",
+          "#request-files"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ]
+      ],
+      "retrieval_latency_ms": 46,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.25,
+        "ndcg@5": 0.43067655807339306,
+        "recall@5": 1.0
+      }
+    },
+    "golden_036": {
+      "answer": "Declare a Pydantic model with the desired form fields, then use the `Form` parameter to have FastAPI extract and validate the data into that model object.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/request-form-models.md",
+          "#pydantic-models-for-forms"
+        ],
+        [
+          "fastapi/request-form-models.md",
+          "#form-models"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#import-form"
+        ]
+      ],
+      "generation_latency_ms": 2086,
+      "gold_locations": [
+        [
+          "fastapi/request-form-models.md",
+          "#form-models"
+        ]
+      ],
+      "input_tokens": 1179,
+      "insufficient_evidence": false,
+      "output_tokens": 79,
+      "qtype": "paraphrase",
+      "question": "How can a FastAPI endpoint collect several form fields into one typed object?",
+      "ranked_locations": [
+        [
+          "fastapi/request-form-models.md",
+          "#pydantic-models-for-forms"
+        ],
+        [
+          "fastapi/request-form-models.md",
+          "#form-models"
+        ],
+        [
+          "fastapi/request-form-models.md",
+          "#summary"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#import-form"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#form-data"
+        ]
+      ],
+      "retrieval_latency_ms": 42,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_038": {
+      "answer": "form fields",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.25,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#define-form-parameters"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#form-data"
+        ]
+      ],
+      "generation_latency_ms": 1118,
+      "gold_locations": [
+        [
+          "fastapi/request-forms.md",
+          "#form-data"
+        ]
+      ],
+      "input_tokens": 1837,
+      "insufficient_evidence": false,
+      "output_tokens": 56,
+      "qtype": "exact_term",
+      "question": "For OAuth2 password flow, should a login endpoint expect username and password as JSON or form fields?",
+      "ranked_locations": [
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#define-form-parameters"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#form-data"
+        ]
+      ],
+      "retrieval_latency_ms": 43,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.2,
+        "ndcg@5": 0.38685280723454163,
+        "recall@5": 1.0
+      }
+    },
+    "golden_039": {
+      "answer": "A FastAPI response model validates data, filters/filters output fields, generates documentation, and can take priority over the declared return type while still allowing type annotations for editor support.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/response-model.md",
+          "#response-model-priority"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#return-type-and-data-filtering"
+        ]
+      ],
+      "generation_latency_ms": 1328,
+      "gold_locations": [
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ]
+      ],
+      "input_tokens": 1508,
+      "insufficient_evidence": false,
+      "output_tokens": 81,
+      "qtype": "exact_term",
+      "question": "What does a FastAPI response model do beyond documenting the response?",
+      "ranked_locations": [
+        [
+          "fastapi/response-model.md",
+          "#response-model-priority"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#annotate-a-response-subclass"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-description"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#return-type-and-data-filtering"
+        ]
+      ],
+      "retrieval_latency_ms": 34,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_040": {
+      "answer": "The HTTP response status code for a FastAPI path operation is specified using the `status_code` parameter in the path operation decorator (e.g., `@app.get(...)`).",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#path-operation-configuration"
+        ]
+      ],
+      "generation_latency_ms": 978,
+      "gold_locations": [
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ]
+      ],
+      "input_tokens": 1601,
+      "insufficient_evidence": false,
+      "output_tokens": 75,
+      "qtype": "exact_term",
+      "question": "Where is the HTTP response status code specified for a FastAPI path operation?",
+      "ranked_locations": [
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#path-operation-configuration"
+        ],
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-description"
+        ]
+      ],
+      "retrieval_latency_ms": 44,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_041": {
+      "answer": "Examples can be added to a Pydantic model's generated JSON Schema by setting `model_config` with `json_schema_extra` containing an `examples` key, or by using `Field(examples=[...])` on individual fields. The `examples` will appear in the OpenAPI JSON Schema and API docs UI.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/schema-extra-example.md",
+          "#extra-json-schema-data-in-pydantic-models"
+        ],
+        [
+          "fastapi/schema-extra-example.md",
+          "#declare-request-example-data"
+        ]
+      ],
+      "generation_latency_ms": 1529,
+      "gold_locations": [
+        [
+          "fastapi/schema-extra-example.md",
+          "#declare-request-example-data"
+        ]
+      ],
+      "input_tokens": 1552,
+      "insufficient_evidence": false,
+      "output_tokens": 119,
+      "qtype": "paraphrase",
+      "question": "How can examples for a Pydantic model be added to the generated JSON Schema?",
+      "ranked_locations": [
+        [
+          "fastapi/schema-extra-example.md",
+          "#extra-json-schema-data-in-pydantic-models"
+        ],
+        [
+          "fastapi/schema-extra-example.md",
+          "#declare-request-example-data"
+        ],
+        [
+          "fastapi/body-fields.md",
+          "#recap"
+        ]
+      ],
+      "retrieval_latency_ms": 38,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_042": {
+      "answer": "FastAPI provides the OAuth2PasswordBearer class to simplify implementing username-and-password authentication with OAuth2. This class handles Bearer token authentication and requires a tokenUrl parameter specifying the endpoint where clients send username and password as form data to obtain a token. Additionally, FastAPI provides utilities to extract username and password from form data in login endpoints, ensuring compatibility with OAuth2 specification and the integrated API documentation system.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.25,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/first-steps.md",
+          "#fastapis-oauth2passwordbearer"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ]
+      ],
+      "generation_latency_ms": 2021,
+      "gold_locations": [
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ]
+      ],
+      "input_tokens": 1851,
+      "insufficient_evidence": false,
+      "output_tokens": 134,
+      "qtype": "paraphrase",
+      "question": "What does FastAPI provide to simplify implementing username-and-password authentication with OAuth2?",
+      "ranked_locations": [
+        [
+          "fastapi/security/index.md",
+          "#security"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#fastapis-oauth2passwordbearer"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#security-first-steps"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ]
+      ],
+      "retrieval_latency_ms": 32,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_044": {
+      "answer": "No, OAuth2 does not specify how the communication between a client and application is encrypted. It expects the application to be served with HTTPS.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/index.md",
+          "#oauth2"
+        ],
+        [
+          "fastapi/security/index.md",
+          "#security"
+        ]
+      ],
+      "generation_latency_ms": 981,
+      "gold_locations": [
+        [
+          "fastapi/security/index.md",
+          "#security"
+        ]
+      ],
+      "input_tokens": 1568,
+      "insufficient_evidence": false,
+      "output_tokens": 67,
+      "qtype": "exact_term",
+      "question": "Does OAuth2 itself specify how the communication between a client and application is encrypted?",
+      "ranked_locations": [
+        [
+          "fastapi/security/index.md",
+          "#oauth-1"
+        ],
+        [
+          "fastapi/security/index.md",
+          "#oauth2"
+        ],
+        [
+          "fastapi/security/index.md",
+          "#security"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#oauth2passwordrequestform"
+        ]
+      ],
+      "retrieval_latency_ms": 48,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.3333333333333333,
+        "ndcg@5": 0.5,
+        "recall@5": 1.0
+      }
+    },
+    "golden_046": {
+      "answer": "In the OAuth2 password flow, login credentials must be named exactly 'username' and 'password' and transmitted as form data (not JSON).",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.2,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#the-password-flow"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#code-to-get-the-username-and-password"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#oauth2passwordrequestform"
+        ]
+      ],
+      "generation_latency_ms": 1159,
+      "gold_locations": [
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ]
+      ],
+      "input_tokens": 1903,
+      "insufficient_evidence": false,
+      "output_tokens": 90,
+      "qtype": "exact_term",
+      "question": "In the OAuth2 password flow, how must the login credentials be named and transmitted?",
+      "ranked_locations": [
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#get-the-username-and-password"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#the-password-flow"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#code-to-get-the-username-and-password"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#oauth2passwordrequestform"
+        ]
+      ],
+      "retrieval_latency_ms": 38,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_047": {
+      "answer": "FastAPI uses JSON encoding for the `data` field in SSE events. Each yielded item is encoded as JSON and sent in the `data:` field of an SSE event. The framework supports setting additional SSE fields (`event`, `id`, `retry`, `comment`) via `ServerSentEvent` objects, and uses `EventSourceResponse` as the response class when streaming SSE with `yield`.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/server-sent-events.md",
+          "#serversentevent"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#stream-sse-with-fastapi"
+        ]
+      ],
+      "generation_latency_ms": 1316,
+      "gold_locations": [
+        [
+          "fastapi/server-sent-events.md",
+          "#server-sent-events-sse"
+        ]
+      ],
+      "input_tokens": 1391,
+      "insufficient_evidence": false,
+      "output_tokens": 124,
+      "qtype": "exact_term",
+      "question": "What response format does FastAPI use for Server-Sent Events?",
+      "ranked_locations": [
+        [
+          "fastapi/stream-json-lines.md",
+          "#server-sent-events-sse"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#serversentevent"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#no-return-type"
+        ],
+        [
+          "fastapi/handling-errors.md",
+          "#override-the-httpexception-error-handler"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#stream-sse-with-fastapi"
+        ]
+      ],
+      "retrieval_latency_ms": 33,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_048": {
+      "answer": "No, FastAPI does not require SQLModel or a relational database. It can work with any database library, including NoSQL databases, and does not force the use of SQLModel or any specific ORM.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/sql-databases.md",
+          "#sql-relational-databases"
+        ]
+      ],
+      "generation_latency_ms": 1245,
+      "gold_locations": [
+        [
+          "fastapi/sql-databases.md",
+          "#sql-relational-databases"
+        ]
+      ],
+      "input_tokens": 1709,
+      "insufficient_evidence": false,
+      "output_tokens": 81,
+      "qtype": "exact_term",
+      "question": "Does FastAPI require SQLModel or a relational database for an application?",
+      "ranked_locations": [
+        [
+          "fastapi/sql-databases.md",
+          "#sql-relational-databases"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#create-database-tables-on-startup"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#create-the-app-with-a-single-model"
+        ]
+      ],
+      "retrieval_latency_ms": 34,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_050": {
+      "answer": "The basic JSON Lines format used by the FastAPI streaming guide involves using `yield` to produce each item in turn instead of `return`, with optional return type declaration as `AsyncIterable[Item]` for Pydantic validation, documentation, filtering, and serialization. Alternatively, the return type can be omitted and FastAPI will use `jsonable_encoder` to convert data to JSON Lines format.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines-with-fastapi"
+        ],
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines"
+        ],
+        [
+          "fastapi/stream-json-lines.md",
+          "#no-return-type"
+        ]
+      ],
+      "generation_latency_ms": 1463,
+      "gold_locations": [
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines"
+        ]
+      ],
+      "input_tokens": 1411,
+      "insufficient_evidence": false,
+      "output_tokens": 127,
+      "qtype": "exact_term",
+      "question": "What is the basic JSON Lines format used by the FastAPI streaming guide?",
+      "ranked_locations": [
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines-with-fastapi"
+        ],
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines"
+        ],
+        [
+          "fastapi/stream-json-lines.md",
+          "#no-return-type"
+        ],
+        [
+          "fastapi/request-forms.md",
+          "#about-form-fields"
+        ]
+      ],
+      "retrieval_latency_ms": 36,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_051": {
+      "answer": "The FastAPI guide uses pytest as the test framework and httpx (via Starlette's TestClient) for making test requests.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/testing.md",
+          "#testing"
+        ]
+      ],
+      "generation_latency_ms": 1104,
+      "gold_locations": [
+        [
+          "fastapi/testing.md",
+          "#testing"
+        ]
+      ],
+      "input_tokens": 1599,
+      "insufficient_evidence": false,
+      "output_tokens": 66,
+      "qtype": "exact_term",
+      "question": "Which client and test framework does the FastAPI guide use for application tests?",
+      "ranked_locations": [
+        [
+          "fastapi/testing.md",
+          "#testing"
+        ],
+        [
+          "fastapi/testing.md",
+          "#testing-extended-example"
+        ]
+      ],
+      "retrieval_latency_ms": 46,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_multi_001": {
+      "answer": "FastAPI lets an endpoint receive OAuth2 password-flow credentials by using the OAuth2PasswordBearer dependency to declare a token URL, and then accepting an OAuth2PasswordRequestForm (or Form parameters) as the endpoint parameter. The client can optionally send a 'client_id' and 'client_secret' field with the credentials.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/first-steps.md",
+          "#fastapis-oauth2passwordbearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#oauth2passwordrequestform"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#code-to-get-the-username-and-password"
+        ]
+      ],
+      "generation_latency_ms": 2147,
+      "gold_locations": [
+        [
+          "fastapi/request-forms.md",
+          "#form-data"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#simple-oauth2-with-password-and-bearer"
+        ]
+      ],
+      "input_tokens": 1824,
+      "insufficient_evidence": false,
+      "output_tokens": 110,
+      "qtype": "multi_section",
+      "question": "How does FastAPI let an endpoint receive OAuth2 password-flow credentials, and what optional permission field can the client send?",
+      "ranked_locations": [
+        [
+          "fastapi/security/first-steps.md",
+          "#the-password-flow"
+        ],
+        [
+          "fastapi/security/first-steps.md",
+          "#fastapis-oauth2passwordbearer"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#oauth2passwordrequestform"
+        ],
+        [
+          "fastapi/security/simple-oauth2.md",
+          "#code-to-get-the-username-and-password"
+        ],
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#oauth2-with-password-and-hashing-bearer-with-jwt-tokens"
+        ]
+      ],
+      "retrieval_latency_ms": 43,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_unanswerable_001": {
+      "answer": "FastAPI does not set a default maximum upload size; it relies on the underlying web server (e.g., uvicorn, Starlette) to enforce limits.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": false,
+      "citations": [
+        [
+          "fastapi/request-files.md",
+          "#import-file"
+        ],
+        [
+          "fastapi/request-files.md",
+          "#request-files"
+        ]
+      ],
+      "generation_latency_ms": 32061,
+      "gold_locations": [],
+      "input_tokens": 1288,
+      "insufficient_evidence": true,
+      "output_tokens": 72,
+      "qtype": "unanswerable",
+      "question": "What is the maximum upload size FastAPI permits by default?",
+      "ranked_locations": [
+        [
+          "fastapi/request-files.md",
+          "#import-file"
+        ],
+        [
+          "fastapi/request-files.md",
+          "#request-files"
+        ],
+        [
+          "fastapi/query-params-str-validations.md",
+          "#add-query-to-annotated-in-the-q-parameter"
+        ],
+        [
+          "fastapi/schema-extra-example.md",
+          "#json-schemas-examples-field"
+        ]
+      ],
+      "retrieval_latency_ms": 42,
+      "retrieval_metrics": {}
+    },
+    "golden_unanswerable_004": {
+      "answer": "FastAPI does not guarantee a specific maximum number of requests per second for a single worker. The request handling capacity depends on factors such as hardware, configuration, and the nature of the request handlers. For high-throughput scenarios, consider using a production-grade ASGI server like Uvicorn with multiple workers behind a load balancer.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": false,
+      "citations": [],
+      "generation_latency_ms": 1729,
+      "gold_locations": [],
+      "input_tokens": 1654,
+      "insufficient_evidence": true,
+      "output_tokens": 89,
+      "qtype": "unanswerable",
+      "question": "What is the maximum number of requests per second that FastAPI guarantees for a single worker?",
+      "ranked_locations": [
+        [
+          "fastapi/server-sent-events.md",
+          "#server-sent-events-sse"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#technical-details"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#lifespan-dependencies"
+        ],
+        [
+          "fastapi/stream-json-lines.md",
+          "#stream-json-lines"
+        ],
+        [
+          "fastapi/background-tasks.md",
+          "#background-tasks"
+        ]
+      ],
+      "retrieval_latency_ms": 40,
+      "retrieval_metrics": {}
+    }
+  },
+  "run_id": "20261222T104404Z-f6567f3a",
+  "split": "dev",
+  "tokens": {
+    "input": 61508,
+    "output": 4029
+  }
+}

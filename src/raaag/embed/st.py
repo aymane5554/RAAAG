@@ -10,13 +10,14 @@ class SentenceTransformerEmbedder:
     """Load the configured sentence-transformer model lazily at construction."""
 
     def __init__(self, model_id: str = "BAAI/bge-small-en-v1.5") -> None:
-        from sentence_transformers import SentenceTransformer  # type: ignore[import-not-found]
+        from sentence_transformers import SentenceTransformer
 
         self.model_id = model_id
         self.model = SentenceTransformer(model_id)
-        self.dim = self.model.get_sentence_embedding_dimension()
-        if self.dim is None:
+        dim = self.model.get_sentence_embedding_dimension()
+        if dim is None:
             raise ValueError(f"model {model_id!r} does not expose an embedding dimension")
+        self.dim: int = dim
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         """Encode document texts to normalized vectors."""

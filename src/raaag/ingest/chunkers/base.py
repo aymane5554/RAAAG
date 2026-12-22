@@ -49,6 +49,7 @@ class Chunker(Protocol):
     """Strategy interface for converting sections into retrieval chunks."""
 
     name: str
+    tokenizer: OffsetTokenizer
 
     def chunk(self, sections: Sequence[DocumentSection]) -> list[ChunkSpec]:
         """Split sections independently, preserving their source locations."""

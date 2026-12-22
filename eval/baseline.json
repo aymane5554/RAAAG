@@ -1,1 +1,7 @@
-{}
+{
+  "citation_validity": 1.0,
+  "recall@5": 0.8378378378378378,
+  "run_id": "20261222T104404Z-f6567f3a",
+  "split": "dev",
+  "tolerance": 0.03
+}

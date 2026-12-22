@@ -306,7 +306,7 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
 - [x] **P1-7 API** [P1-6]
   - Spec: `POST /ask` (question → answer, citations with source path, section anchor, and source URL, retrieval trace id). SSE streaming is optional; do not block on it.
   - Done when: API tests with fakes; OpenAPI schema committed.
-- [ ] **P1-8 Eval harness + baseline run** [P0-4, P0-5, P1-6]
+- [x] **P1-8 Eval harness + baseline run** [P0-4, P0-5, P1-6]
   - Spec: section 8 (metrics, run, report, compare). Run baseline = fixed-size chunks + dense only on `dev`.
   - Done when: metrics unit tests pass against hand-computed cases; baseline report committed in `docs/results/`; `eval/baseline.json` created from a real run.
 

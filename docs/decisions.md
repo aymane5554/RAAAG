@@ -36,3 +36,18 @@ References:
   `ef_search=40` by default and configurable per retriever. These are starting
   settings for the baseline, not measured or tuned values. Use the exact-scan
   comparison script to measure ANN recall and latency before changing them.
+
+## 2026-12-22: Disable OpenRouter reasoning tokens for structured JSON answers
+
+- **Setting:** `OpenRouterLLMClient` sends `"reasoning": {"enabled": false}`
+  by default (configurable via `disable_reasoning`).
+- **Rationale:** On `nvidia/nemotron-3.5-lightning:free`, a probe `"Say hello."`
+  prompt consumed 210 of 232 completion tokens on reasoning. Under RAG context
+  and `max_tokens=512`, reasoning exhausted the output budget and caused
+  OpenRouter to return `content: null`. Disabling reasoning yielded
+  `reasoning_tokens: 0` and clean JSON responses within the budget.
+- **Alternative considered:** Raising `max_tokens` to allow reasoning plus JSON
+  output, which increases latency and token usage for baseline evaluation.
+- **Prompt note:** `SYSTEM_PROMPT` explicitly shows the required citation item
+  shape (`[{"tag": "S1"}]`) because the initial run emitted an invalid item
+  shape that triggered `CitationError`.

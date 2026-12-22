@@ -26,5 +26,4 @@ integration test-integration:
 check: lint type test-unit
 
 eval:
-	@echo "The evaluation runner is not implemented yet." >&2
-	@exit 1
+	uv run --env-file .env python -m raaag.eval.run --config configs/baseline.yaml --split dev
