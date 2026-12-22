@@ -4,7 +4,7 @@ import re
 import pytest
 
 from raaag.generate.cite import CitationError, GenerationError, generate_answer
-from raaag.generate.llm import FakeLLMClient
+from raaag.generate.llm import FakeLLMClient, OpenRouterLLMClient
 from raaag.generate.prompt import ContextChunk, build_context
 from raaag.ingest.chunkers.base import TokenSpan
 from raaag.retrieve.base import Hit
@@ -128,3 +128,38 @@ def test_malformed_response_retries_once_then_fails_clearly() -> None:
     assert generate_answer("Question?", context, retry_client).answer == "The documented answer."
     with pytest.raises(GenerationError, match="after one retry"):
         generate_answer("Question?", context, failing_client)
+
+
+def test_openrouter_client_retries_on_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+
+    sleeps: list[float] = []
+    responses = [
+        httpx.Response(
+            429,
+            headers={"Retry-After": "1.5"},
+            request=httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions"),
+        ),
+        httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": _response()}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+            request=httpx.Request("POST", "https://openrouter.ai/api/v1/chat/completions"),
+        ),
+    ]
+
+    def _fake_post(*args: object, **kwargs: object) -> httpx.Response:
+        del args, kwargs
+        return responses.pop(0)
+
+    monkeypatch.setattr("raaag.generate.llm.httpx.post", _fake_post)
+    monkeypatch.setattr("raaag.generate.llm.time.sleep", sleeps.append)
+
+    client = OpenRouterLLMClient(api_key="test-key", max_retries=2)
+    result = client.complete("system", "user", max_tokens=64)
+
+    assert sleeps == [1.5]
+    assert result.input_tokens == 10
+    assert result.output_tokens == 5

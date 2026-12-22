@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: paradedb/paradedb:0.28.2-pg16
+    command: ["postgres", "-c", "shared_preload_libraries=pg_search,pg_cron,pg_stat_statements"]
     environment:
       POSTGRES_DB: ${DATABASE_NAME:-raaag}
       POSTGRES_USER: ${DATABASE_USER:-raaag}

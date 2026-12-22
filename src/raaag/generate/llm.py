@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from time import perf_counter
 from typing import Protocol
 
 import httpx
+
+RETRYABLE_STATUS_CODES = {429, 502, 503, 504}
 
 
 @dataclass(frozen=True)
@@ -75,12 +78,18 @@ class OpenRouterLLMClient:
         base_url: str = "https://openrouter.ai/api/v1/chat/completions",
         timeout_seconds: float = 60.0,
         disable_reasoning: bool = True,
+        max_retries: int = 4,
+        retry_base_seconds: float = 2.0,
     ) -> None:
+        if max_retries < 0:
+            raise ValueError("max_retries must be non-negative")
         self.model = model or os.environ.get("LLM_MODEL", "nvidia/nemotron-3.5-lightning:free")
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY", "")
         self.base_url = base_url
         self.timeout_seconds = timeout_seconds
         self.disable_reasoning = disable_reasoning
+        self.max_retries = max_retries
+        self.retry_base_seconds = retry_base_seconds
 
     def complete(
         self,
@@ -106,18 +115,28 @@ class OpenRouterLLMClient:
         if self.disable_reasoning:
             payload["reasoning"] = {"enabled": False}
         started = perf_counter()
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://github.com/aymane5554/RAAAG",
+            "X-Title": "RAAAG",
+        }
         try:
-            response = httpx.post(
-                self.base_url,
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json",
-                    "HTTP-Referer": "https://github.com/aymane5554/RAAAG",
-                    "X-Title": "RAAAG",
-                },
-                json=payload,
-                timeout=self.timeout_seconds,
-            )
+            response: httpx.Response | None = None
+            for attempt in range(self.max_retries + 1):
+                response = httpx.post(
+                    self.base_url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout_seconds,
+                )
+                if (
+                    response.status_code not in RETRYABLE_STATUS_CODES
+                    or attempt >= self.max_retries
+                ):
+                    break
+                time.sleep(self._retry_delay(response, attempt))
+            assert response is not None
             response.raise_for_status()
             data = response.json()
             choice = data["choices"][0]
@@ -137,3 +156,12 @@ class OpenRouterLLMClient:
             )
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as error:
             raise LLMClientError(f"OpenRouter request failed: {error}") from error
+
+    def _retry_delay(self, response: httpx.Response, attempt: int) -> float:
+        retry_after = response.headers.get("Retry-After")
+        if retry_after is not None:
+            try:
+                return min(max(float(retry_after), 0.0), 60.0)
+            except ValueError:
+                pass
+        return min(self.retry_base_seconds * float(2**attempt), 60.0)

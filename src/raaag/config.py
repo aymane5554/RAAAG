@@ -15,11 +15,14 @@ class PipelineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     embedder_model: str = "BAAI/bge-small-en-v1.5"
-    retriever: Literal["dense"] = "dense"
+    retriever: Literal["dense", "bm25", "hybrid"] = "dense"
     chunker: Literal["fixed_size"] = "fixed_size"
     chunk_size: int = Field(default=256, ge=1)
     chunk_overlap: int = Field(default=32, ge=0)
     ef_search: int = Field(default=40, ge=1)
+    candidate_k: int = Field(default=30, ge=1)
+    rrf_k: int = Field(default=60, ge=1)
+    reranker_model: str | None = None
     top_k: int = Field(default=5, ge=1)
     context_token_budget: int = Field(default=2048, ge=1)
     llm_model: str = "nvidia/nemotron-3.5-lightning:free"

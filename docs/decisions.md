@@ -51,3 +51,42 @@ References:
 - **Prompt note:** `SYSTEM_PROMPT` explicitly shows the required citation item
   shape (`[{"tag": "S1"}]`) because the initial run emitted an invalid item
   shape that triggered `CitationError`.
+
+## 2026-12-22: BM25-only lexical retrieval via ParadeDB `pg_search`
+
+- **Scope:** For P2-1, implement BM25 retrieval only and omit PostgreSQL's
+  built-in `ts_rank`. Per the PostgreSQL full-text search documentation,
+  `ts_rank` scores documents based on how frequently matching lexemes appear
+  inside each document and does not account for global document frequency (IDF)
+  across the corpus.
+- **Implementation choice:** ParadeDB `pg_search` via the pinned Docker image
+  `paradedb/paradedb:0.28.2-pg16` (replacing `pgvector/pgvector:pg16` in
+  `docker-compose.yml` and `.github/workflows/ci.yml`). The image bundles both
+  `pgvector` and `pg_search` with zero custom Dockerfile build.
+- **Alternatives considered:**
+  - *Own Okapi BM25 over Postgres `tsv` postings:* No new extension, image, or
+    license change, and pure-function testability, but requires maintaining
+    custom IDF/length-norm queries or SQL.
+  - *Timescale `pg_textsearch`:* Permissive PostgreSQL license, but no
+    official standalone prebuilt Docker image; requires compiling from source
+    in a custom Dockerfile for local dev and CI.
+  - *Python in-memory BM25 (e.g., `rank-bm25`):* Adds a Python dependency and
+    moves lexical indexing out of Postgres.
+- **License caveat:** ParadeDB Community Edition (`pg_search`) is licensed
+  under AGPL-3.0 (PostgreSQL and `pgvector` remain under the PostgreSQL
+  License). Acceptable for this local/self-hosted project; revisit before
+  offering a managed database service.
+- **Index/query caveat:** Keep the existing `chunks.tsv` column and GIN index
+  untouched for schema compatibility; add a `pg_search` V2 index
+  (`USING paradedb (id, content)`) on `chunks` via Alembic migration
+  (`0002_chunks_bm25_index`). ParadeDB `0.28.2` deprecates `USING bm25` in
+  favor of `USING paradedb`. Query via `chunks.content ||| :query` and rank by
+  `pdb.score(chunks.id) DESC`. `docker-compose.yml` explicitly sets
+  `shared_preload_libraries=pg_search,pg_cron,pg_stat_statements` so both
+  fresh volumes and volumes upgraded from `pgvector/pgvector:pg16` load
+  `pg_search` on startup.
+
+References:
+[PostgreSQL `ts_rank` docs](https://www.postgresql.org/docs/current/textsearch-controls.html#TEXTSEARCH-RANKING) ·
+[ParadeDB Docker Hub](https://hub.docker.com/r/paradedb/paradedb) ·
+[ParadeDB `pg_search` repo](https://github.com/paradedb/paradedb)

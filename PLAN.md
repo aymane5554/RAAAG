@@ -310,21 +310,15 @@ Legend: `[ ]` todo · `HUMAN` = owner action required · deps in brackets.
   - Spec: section 8 (metrics, run, report, compare). Run baseline = fixed-size chunks + dense only on `dev`.
   - Done when: metrics unit tests pass against hand-computed cases; baseline report committed in `docs/results/`; `eval/baseline.json` created from a real run.
 
-### Phase 2: Retrieval ablations
+### Phase 2: Single Hybrid Retrieval Pipeline
 
-Each task adds a variant behind config, adds tests, runs an eval, and commits the report. Record findings in `docs/results/ABLATIONS.md` (measured numbers only).
+Build **one** production-minded retrieval pipeline on top of the Phase 1 baseline (fixed-size section-scoped chunks + `DenseRetriever`): `DenseRetriever + BM25Retriever → RRF (k=60) → CrossEncoderReranker → generate`. Multi-strategy comparisons and ablations are deferred to `docs/ideas.md`.
 
-- [ ] **P2-1 Lexical retrieval** [P1-4]: Postgres FTS (`ts_rank`) retriever. Add a second implementation with real BM25 (own scoring over postings, or an extension if the owner approves). Note: `ts_rank` has no corpus-level IDF; verify in Postgres docs and record in `decisions.md`.
-- [ ] **P2-2 Fusion** [P1-5, P2-1]: RRF (pure function, property tests: missing docs, ties, empty lists, monotonicity in rank) and weighted-score fusion for comparison.
-- [ ] **P2-3 Reranker** [P2-2]: cross-encoder rerank of top-30 → top-8; record latency impact.
-- [ ] **P2-4 Chunkers** [P1-3]: recursive, structure-aware (headings/section boundaries/tables), semantic. Strategy name stored in `chunks.strategy`; multiple strategies coexist.
-- [ ] **P2-5 ANN vs exact** [P1-5]: script varying `ef_search`, reporting recall loss vs latency.
-- [ ] **P2-6 Query rewriting** [P2-2]: only after the raw-query baseline is recorded. Measure; keep only if it helps.
-- [ ] **P2-7 CI regression gate** [P1-8]: section 8.5.
-- [ ] **P2-8 Golden set growth** HUMAN: grow to 100+ questions; freeze `heldout`.
-- [ ] **P2-9 Ablation report** [P2-1..P2-8]: full matrix on `dev`, final chosen config evaluated **once** on `heldout`. Per-`qtype` breakdown required.
-- [ ] **P2-10 Judge calibration** HUMAN: owner grades ~30 answers; agent computes judge/human agreement and writes it up honestly.
-- [ ] **P2-11 Injection tests** [P1-6]: 5-10 adversarial documents (e.g. a section instructing the model to ignore its rules); measure whether answers or citations are influenced and report the result.
+- [x] **P2-1 BM25 lexical retrieval** [P1-4]: BM25 retriever using ParadeDB's `pg_search` extension (`paradedb/paradedb:0.28.2-pg16`, V2 `USING paradedb (id, content)` index). `ts_rank` intentionally omitted because Postgres docs confirm it lacks corpus-level IDF. Decision, license caveat, and syntax recorded in `docs/decisions.md`. Standalone BM25 eval skipped in favor of the single hybrid pipeline evaluation in P2-5.
+- [x] **P2-2 Hybrid retrieval (RRF)** [P1-5, P2-1]: pure-function `rrf_fuse` (`k=60`, deterministic tie-breaking, property tests for empty lists, deduplication, score positivity/monotonicity, and rank monotonicity) plus `HybridRetriever` combining `DenseRetriever` and `BM25Retriever`.
+- [x] **P2-3 Cross-encoder reranker** [P2-2]: `CrossEncoderReranker` using `cross-encoder/ettin-reranker-68m-v1` (candidates top-30 → `top_k`, default `5`, matching `baseline.yaml` and `recall@5`) plus `FakeReranker` for offline tests. Wire `configs/hybrid.yaml` into `eval/run.py`.
+- [x] **P2-4 CI regression gate** [P1-8]: section 8.5 (`src/raaag/eval/gate.py` + CI step checking `ci_subset` against `eval/baseline.json` minus tolerance).
+- [ ] **P2-5 Injection tests & final evaluation** [P1-6, P2-3]: offline prompt-injection tests (5–10 adversarial document snippets verifying delimiter wrapping and `CitationError` on forged tags — **done**), plus one `dev` run and one `heldout` run of `configs/hybrid.yaml` committed in `docs/results/` (compared once against the Phase 1 baseline — **blocked on OpenRouter free-tier daily quota 50/50**).
 
 **Checkpoint (end of Phase 2): the project is complete enough for the CV.** Only the write-up (Phase 3) remains.
 
@@ -361,7 +355,7 @@ Image/OCR-based retrieval, figure captioning, agentic retrieval loops, multi-ten
 | Embedding model | open | |
 | Reranker | open | |
 | LLM provider | open | |
-| BM25 implementation (own vs extension) | open | |
+| BM25 implementation (own vs extension) | decided (`pg_search` via `paradedb/paradedb:0.28.2-pg16`) | 2026-12-22 |
 
 ## 14. Kill rule
 

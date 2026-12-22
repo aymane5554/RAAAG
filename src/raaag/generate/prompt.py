@@ -176,9 +176,10 @@ def _fit_block(
     tokenizer: OffsetTokenizer,
     budget: int,
 ) -> tuple[str, int]:
-    """Render a source block, truncating its tail if that is needed to fit."""
-    tokens = tokenizer.encode_with_offsets(content)
-    candidate = content
+    """Render a source block, escaping delimiter tags and truncating to fit."""
+    escaped = _escape_source_delimiters(content)
+    tokens = tokenizer.encode_with_offsets(escaped)
+    candidate = escaped
     while candidate:
         block = f'{header}\n<untrusted_source tag="{tag}">\n{candidate}\n</untrusted_source>'
         count = _token_count(tokenizer, block)
@@ -187,6 +188,13 @@ def _fit_block(
         candidate_token_count = len(tokenizer.encode_with_offsets(candidate))
         candidate = _truncate_to_tokens(candidate, tokens, candidate_token_count - 1)
     return "", 0
+
+
+def _escape_source_delimiters(content: str) -> str:
+    """Neutralize embedded `<untrusted_source>` tags so data cannot break out."""
+    import re
+
+    return re.sub(r"(?i)<(/?)untrusted_source\b", r"&lt;\1untrusted_source", content)
 
 
 def _metadata_int(value: object, fallback: int) -> int:
