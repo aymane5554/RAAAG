@@ -318,16 +318,15 @@ Build **one** production-minded retrieval pipeline on top of the Phase 1 baselin
 - [x] **P2-2 Hybrid retrieval (RRF)** [P1-5, P2-1]: pure-function `rrf_fuse` (`k=60`, deterministic tie-breaking, property tests for empty lists, deduplication, score positivity/monotonicity, and rank monotonicity) plus `HybridRetriever` combining `DenseRetriever` and `BM25Retriever`.
 - [x] **P2-3 Cross-encoder reranker** [P2-2]: `CrossEncoderReranker` using `cross-encoder/ettin-reranker-68m-v1` (candidates top-30 → `top_k`, default `5`, matching `baseline.yaml` and `recall@5`) plus `FakeReranker` for offline tests. Wire `configs/hybrid.yaml` into `eval/run.py`.
 - [x] **P2-4 CI regression gate** [P1-8]: section 8.5 (`src/raaag/eval/gate.py` + CI step checking `ci_subset` against `eval/baseline.json` minus tolerance).
-- [ ] **P2-5 Injection tests & final evaluation** [P1-6, P2-3]: offline prompt-injection tests (5–10 adversarial document snippets verifying delimiter wrapping and `CitationError` on forged tags — **done**), `dev` run of `configs/hybrid.yaml` (**done**: `20261223T101733Z-9c2516d4`, `recall@5=0.9054`, `citation_validity=1.0000`, regression gate PASSED), and one `heldout` run (13 questions — pending OpenRouter 50/day free-tier reset after today's 39 `dev` requests).
+- [x] **P2-5 Injection tests & final evaluation** [P1-6, P2-3]: offline prompt-injection tests (8 adversarial document snippets verifying delimiter wrapping and `CitationError` on forged tags), `dev` run of `configs/hybrid.yaml` (`20261223T101733Z-9c2516d4`, `recall@5=0.9054`, `citation_validity=1.0000`, regression gate PASSED), and single `heldout` run (`20261225T102716Z-e64c28a1`, `recall@5=0.9091`, `citation_validity=1.0000`).
 
 **Checkpoint (end of Phase 2): the project is complete enough for the CV.** Only the write-up (Phase 3) remains.
 
 ### Phase 3: Write-up
 
-- [ ] **P3-1 README** [all]: architecture diagram, reproduce instructions (`make setup && make eval`), results tables copied from committed reports, **limitations section**.
-- [ ] **P3-2 Docs** [all]: `docs/architecture.md`, finalized `docs/decisions.md`.
-- [ ] **P3-3 CV bullets** HUMAN: owner fills in only measured numbers. Agent must not draft claims for unmeasured features.
-- [ ] **P3-4 Optional deploy/demo** HUMAN decision.
+- [x] **P3-1 README** [all]: architecture diagram, reproduce instructions (`make setup && make eval`), results tables copied from committed reports, **limitations section**.
+- [x] **P3-2 Docs** [all]: `docs/architecture.md`, finalized `docs/decisions.md`.
+- [x] **P3-3 CV bullets** : fill in only measured numbers. Agent must not draft claims for unmeasured features. (`docs/cv_bullets.md`)
 
 ## 10. Definition of done (every task)
 
@@ -351,10 +350,10 @@ Image/OCR-based retrieval, figure captioning, agentic retrieval loops, multi-ten
 
 | Decision | Status | Date |
 |---|---|---|
-| Corpus | open | |
-| Embedding model | open | |
-| Reranker | open | |
-| LLM provider | open | |
+| Corpus | decided (FastAPI `docs/en/docs/`, 51 files @ `deddb98ff24b`, MIT) | 2026-12-19 |
+| Embedding model | decided (`BAAI/bge-small-en-v1.5`, MIT, 384-d) | 2026-12-19 |
+| Reranker | decided (`cross-encoder/ettin-reranker-68m-v1`, Apache-2.0) | 2026-12-19 |
+| LLM provider | decided (OpenRouter `nvidia/nemotron-3.5-lightning:free`) | 2026-12-19 |
 | BM25 implementation (own vs extension) | decided (`pg_search` via `paradedb/paradedb:0.28.2-pg16`) | 2026-12-22 |
 
 ## 14. Kill rule

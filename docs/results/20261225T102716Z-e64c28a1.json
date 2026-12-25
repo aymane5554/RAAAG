@@ -1,0 +1,860 @@
+{
+  "config": {
+    "candidate_k": 30,
+    "chunk_overlap": 32,
+    "chunk_size": 256,
+    "chunker": "fixed_size",
+    "context_token_budget": 2048,
+    "corpus_root": "data/corpus",
+    "ef_search": 40,
+    "embedder_model": "BAAI/bge-small-en-v1.5",
+    "golden_path": "data/golden/golden.jsonl",
+    "llm_model": "nvidia/nemotron-3.5-lightning:free",
+    "max_tokens": 512,
+    "reranker_model": "cross-encoder/ettin-reranker-68m-v1",
+    "retriever": "hybrid",
+    "rrf_k": 60,
+    "source_revision": "deddb98ff24b5123941711ccd0612137c3638d5a",
+    "split_path": "data/golden/split.json",
+    "top_k": 5
+  },
+  "git_sha": "e355b26e52c4caf42b79512e1013f974879ace73",
+  "latency_ms": {
+    "p50": 9997,
+    "p95": 15263
+  },
+  "metrics": {
+    "abstention_accuracy": 0.9230769230769231,
+    "citation_accuracy": 0.3576923076923077,
+    "citation_validity": 1.0,
+    "hit@5": 0.9090909090909091,
+    "mrr": 0.6363636363636364,
+    "ndcg@5": 0.696617621524254,
+    "recall@5": 0.9090909090909091
+  },
+  "per_qtype": {
+    "exact_term": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.33999999999999997,
+      "citation_validity": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.6,
+      "ndcg@5": 0.704743802857166,
+      "question_count": 5,
+      "recall@5": 1.0
+    },
+    "multi_section": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.6666666666666666,
+      "citation_validity": 1.0,
+      "hit@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@5": 0.8772153153380493,
+      "question_count": 1,
+      "recall@5": 1.0
+    },
+    "paraphrase": {
+      "abstention_accuracy": 1.0,
+      "citation_accuracy": 0.25666666666666665,
+      "citation_validity": 1.0,
+      "hit@5": 0.8,
+      "mrr": 0.6,
+      "ndcg@5": 0.652371901428583,
+      "question_count": 5,
+      "recall@5": 0.8
+    },
+    "unanswerable": {
+      "abstention_accuracy": 0.5,
+      "citation_accuracy": 0.5,
+      "citation_validity": 1.0,
+      "question_count": 2
+    }
+  },
+  "per_question": {
+    "golden_002": {
+      "answer": "FastAPI supports splitting a larger application across files by using Python's standard module import system. The documentation shows a typical file structure with a main.py file containing the FastAPI app instance, and separate files for dependencies, routers (organized in subdirectories), and internal modules. By using `__init__.py` files in each directory, code can be imported from one file into another. For example, in main.py you can import dependencies or routers from other files within the same package, allowing the application to be organized into multiple logical units while maintaining a single FastAPI instance.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/bigger-applications.md",
+          "#bigger-applications-multiple-files"
+        ],
+        [
+          "fastapi/testing.md",
+          "#fastapi-app-file"
+        ]
+      ],
+      "generation_latency_ms": 2237,
+      "gold_locations": [
+        [
+          "fastapi/bigger-applications.md",
+          "#bigger-applications-multiple-files"
+        ]
+      ],
+      "input_tokens": 1517,
+      "insufficient_evidence": false,
+      "output_tokens": 154,
+      "qtype": "paraphrase",
+      "question": "How does FastAPI support splitting a larger application across files?",
+      "ranked_locations": [
+        [
+          "fastapi/testing.md",
+          "#separating-tests"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#bigger-applications-multiple-files"
+        ],
+        [
+          "fastapi/testing.md",
+          "#testing"
+        ],
+        [
+          "fastapi/dependencies/dependencies-in-path-operation-decorators.md",
+          "#dependencies-in-path-operation-decorators"
+        ],
+        [
+          "fastapi/testing.md",
+          "#fastapi-app-file"
+        ]
+      ],
+      "retrieval_latency_ms": 7760,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_006": {
+      "answer": "To avoid overwriting fields the client did not provide, use a separate data model for updates where all fields are optional (with default values or None). This way, only the fields explicitly sent by the client will be updated, while other fields remain unchanged. This pattern is commonly used in FastAPI with SQLModel or Pydantic models for partial updates via PATCH or PUT requests.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/sql-databases.md",
+          "#update-the-app-with-multiple-models"
+        ],
+        [
+          "fastapi/body-updates.md",
+          "#partial-updates-recap"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#create-multiple-models"
+        ]
+      ],
+      "generation_latency_ms": 3961,
+      "gold_locations": [
+        [
+          "fastapi/body-updates.md",
+          "#body-updates"
+        ]
+      ],
+      "input_tokens": 1788,
+      "insufficient_evidence": false,
+      "output_tokens": 123,
+      "qtype": "paraphrase",
+      "question": "How should an update request avoid overwriting fields the client did not provide?",
+      "ranked_locations": [
+        [
+          "fastapi/request-form-models.md",
+          "#forbid-extra-form-fields"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#sql-relational-databases"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#update-the-app-with-multiple-models"
+        ],
+        [
+          "fastapi/sql-databases.md",
+          "#create-multiple-models"
+        ],
+        [
+          "fastapi/body-updates.md",
+          "#partial-updates-recap"
+        ]
+      ],
+      "retrieval_latency_ms": 7105,
+      "retrieval_metrics": {
+        "hit@5": 0.0,
+        "mrr": 0.0,
+        "ndcg@5": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "golden_009": {
+      "answer": "To declare a cookie parameter in FastAPI, import `Cookie` from `fastapi` and use it as a function parameter annotation, similar to how `Query` and `Path` are used. For example: `from fastapi import FastAPI, Cookie` and then `def read_cookie(value: str = Cookie()): ...`. You can also define default values and validation parameters directly in the annotation.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/cookie-params.md",
+          "#cookie-parameters"
+        ],
+        [
+          "fastapi/cookie-params.md",
+          "#declare-cookie-parameters"
+        ]
+      ],
+      "generation_latency_ms": 1379,
+      "gold_locations": [
+        [
+          "fastapi/cookie-params.md",
+          "#cookie-parameters"
+        ]
+      ],
+      "input_tokens": 1571,
+      "insufficient_evidence": false,
+      "output_tokens": 122,
+      "qtype": "exact_term",
+      "question": "How do you declare a cookie parameter in FastAPI?",
+      "ranked_locations": [
+        [
+          "fastapi/cookie-params.md",
+          "#cookie-parameters"
+        ],
+        [
+          "fastapi/cookie-params.md",
+          "#declare-cookie-parameters"
+        ],
+        [
+          "fastapi/cookie-param-models.md",
+          "#cookies-with-a-pydantic-model"
+        ],
+        [
+          "fastapi/cookie-param-models.md",
+          "#optional-cookie-parameter-models"
+        ],
+        [
+          "fastapi/cookie-param-models.md",
+          "#cookie-parameter-models"
+        ]
+      ],
+      "retrieval_latency_ms": 7212,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_014": {
+      "answer": "Cleanup code after `yield` in a dependency runs when the dependency's scope ends. For lifespan dependencies with `scope=\"lifespan\"`, cleanup runs at application shutdown. For dependencies with `scope=\"function\"`, cleanup runs after the path operation function returns but before the response is sent. For `scope=\"request\"`, cleanup runs after each request. If using `@contextlib.contextmanager` or `@contextlib.asynccontextmanager`, cleanup runs when the dependency's scope ends.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.2,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#lifespan-dependencies"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#use-a-decorated-function-as-a-dependency"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#context-managers"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#early-exit-and-scope"
+        ]
+      ],
+      "generation_latency_ms": 3251,
+      "gold_locations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ]
+      ],
+      "input_tokens": 1702,
+      "insufficient_evidence": false,
+      "output_tokens": 164,
+      "qtype": "exact_term",
+      "question": "When does cleanup code after `yield` in a dependency run?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#lifespan-dependencies"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#use-a-decorated-function-as-a-dependency"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#context-managers"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#early-exit-and-scope"
+        ]
+      ],
+      "retrieval_latency_ms": 7714,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_020": {
+      "answer": "An API might define separate input, output, and database user models to: 1) Allow the input model to accept plaintext passwords during user creation/login, 2) Ensure the output model excludes sensitive data like passwords from API responses, and 3) Let the database model store hashed passwords securely. Using separate models prevents accidental exposure of credentials in responses and reduces code duplication through base model inheritance.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.2,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/extra-models.md",
+          "#extra-models"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#add-an-output-model"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#return-the-same-input-data"
+        ],
+        [
+          "fastapi/extra-models.md",
+          "#reduce-duplication"
+        ]
+      ],
+      "generation_latency_ms": 2077,
+      "gold_locations": [
+        [
+          "fastapi/extra-models.md",
+          "#extra-models"
+        ]
+      ],
+      "input_tokens": 1750,
+      "insufficient_evidence": false,
+      "output_tokens": 140,
+      "qtype": "paraphrase",
+      "question": "Why might an API define separate input, output, and database user models?",
+      "ranked_locations": [
+        [
+          "fastapi/extra-models.md",
+          "#extra-models"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#add-an-output-model"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#return-the-same-input-data"
+        ],
+        [
+          "fastapi/extra-models.md",
+          "#reduce-duplication"
+        ]
+      ],
+      "retrieval_latency_ms": 7711,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_023": {
+      "answer": "To send an HTTP error response from inside a FastAPI path operation or utility function, raise an `HTTPException`. Because it is a Python exception, you `raise` it rather than `return` it. If raised inside a utility function called from a path operation, it terminates the request immediately and sends the error to the client, skipping any remaining code in the path operation function. Import `HTTPException` from `fastapi` and pass a status code (e.g., 404) and optional detail message to its constructor.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/handling-errors.md",
+          "#use-httpexception"
+        ],
+        [
+          "fastapi/handling-errors.md",
+          "#raise-an-httpexception-in-your-code"
+        ]
+      ],
+      "generation_latency_ms": 4063,
+      "gold_locations": [
+        [
+          "fastapi/handling-errors.md",
+          "#handling-errors"
+        ]
+      ],
+      "input_tokens": 1853,
+      "insufficient_evidence": false,
+      "output_tokens": 148,
+      "qtype": "exact_term",
+      "question": "How do you send an HTTP error response from inside a FastAPI path operation or utility function?",
+      "ranked_locations": [
+        [
+          "fastapi/handling-errors.md",
+          "#use-httpexception"
+        ],
+        [
+          "fastapi/handling-errors.md",
+          "#handling-errors"
+        ],
+        [
+          "fastapi/handling-errors.md",
+          "#raise-an-httpexception-in-your-code"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#execution-of-dependencies-with-yield"
+        ]
+      ],
+      "retrieval_latency_ms": 8044,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_030": {
+      "answer": "No, a path parameter cannot be made optional by declaring its type as allowing `None`. Path parameters are always required because they must be part of the URL path. Adding `None` to the type does not make it optional, and a parameter declared with `Path` cannot have a default value.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#declare-metadata"
+        ],
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#path-parameters-and-numeric-validations"
+        ]
+      ],
+      "generation_latency_ms": 1587,
+      "gold_locations": [
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#path-parameters-and-numeric-validations"
+        ]
+      ],
+      "input_tokens": 1485,
+      "insufficient_evidence": false,
+      "output_tokens": 99,
+      "qtype": "exact_term",
+      "question": "Can a path parameter be made optional by declaring its type as allowing `None`?",
+      "ranked_locations": [
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#declare-metadata"
+        ],
+        [
+          "fastapi/path-params-numeric-validations.md",
+          "#path-parameters-and-numeric-validations"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#optional-parameters"
+        ],
+        [
+          "fastapi/query-params.md",
+          "#query-parameters"
+        ],
+        [
+          "fastapi/body-multiple-params.md",
+          "#mix-path-query-and-body-parameters"
+        ]
+      ],
+      "retrieval_latency_ms": 6918,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_037": {
+      "answer": "Yes, a FastAPI endpoint can receive uploaded files and ordinary form fields in the same request.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.25,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/request-forms-and-files.md",
+          "#request-forms-and-files"
+        ],
+        [
+          "fastapi/request-forms-and-files.md",
+          "#define-file-and-form-parameters"
+        ],
+        [
+          "fastapi/request-files.md",
+          "#what-is-form-data"
+        ],
+        [
+          "fastapi/request-forms-and-files.md",
+          "#recap"
+        ]
+      ],
+      "generation_latency_ms": 1072,
+      "gold_locations": [
+        [
+          "fastapi/request-forms-and-files.md",
+          "#request-forms-and-files"
+        ]
+      ],
+      "input_tokens": 1306,
+      "insufficient_evidence": false,
+      "output_tokens": 79,
+      "qtype": "paraphrase",
+      "question": "Can a FastAPI endpoint receive uploaded files and ordinary form fields in the same request?",
+      "ranked_locations": [
+        [
+          "fastapi/request-forms-and-files.md",
+          "#request-forms-and-files"
+        ],
+        [
+          "fastapi/request-forms-and-files.md",
+          "#define-file-and-form-parameters"
+        ],
+        [
+          "fastapi/request-files.md",
+          "#what-is-form-data"
+        ],
+        [
+          "fastapi/request-forms-and-files.md",
+          "#recap"
+        ]
+      ],
+      "retrieval_latency_ms": 6576,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 1.0,
+        "recall@5": 1.0
+      }
+    },
+    "golden_045": {
+      "answer": "JWT contents are not encrypted; they are signed. The issuer's secret key lets it detect changes because any modification to the token's payload would invalidate the signature.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.5,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#about-jwt"
+        ],
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#oauth2-with-password-and-hashing-bearer-with-jwt-tokens"
+        ]
+      ],
+      "generation_latency_ms": 8219,
+      "gold_locations": [
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#oauth2-with-password-and-hashing-bearer-with-jwt-tokens"
+        ]
+      ],
+      "input_tokens": 1970,
+      "insufficient_evidence": false,
+      "output_tokens": 80,
+      "qtype": "exact_term",
+      "question": "Are the contents of a JWT encrypted, and what lets its issuer detect changes?",
+      "ranked_locations": [
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#about-jwt"
+        ],
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#oauth2-with-password-and-hashing-bearer-with-jwt-tokens"
+        ],
+        [
+          "fastapi/security/oauth2-jwt.md",
+          "#technical-details-about-the-jwt-subject-sub"
+        ]
+      ],
+      "retrieval_latency_ms": 7044,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_049": {
+      "answer": "Mounting StaticFiles adds a complete independent application at a specific path, handling all sub-paths under that mount point. This is different from using APIRouter - a mounted StaticFiles application is isolated from the main application, so its OpenAPI and docs won't be included in the main application's schema. StaticFiles handles all paths starting with the mount prefix (e.g., \"/static\") and serves files from the specified directory. It can be imported from either fastapi.staticfiles or starlette.staticfiles.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/static-files.md",
+          "#use-staticfiles"
+        ],
+        [
+          "fastapi/static-files.md",
+          "#static-files"
+        ],
+        [
+          "fastapi/static-files.md",
+          "#details"
+        ]
+      ],
+      "generation_latency_ms": 2809,
+      "gold_locations": [
+        [
+          "fastapi/static-files.md",
+          "#static-files"
+        ]
+      ],
+      "input_tokens": 1516,
+      "insufficient_evidence": false,
+      "output_tokens": 157,
+      "qtype": "paraphrase",
+      "question": "How does mounting `StaticFiles` affect the rest of a FastAPI application?",
+      "ranked_locations": [
+        [
+          "fastapi/static-files.md",
+          "#use-staticfiles"
+        ],
+        [
+          "fastapi/static-files.md",
+          "#static-files"
+        ],
+        [
+          "fastapi/static-files.md",
+          "#details"
+        ],
+        [
+          "fastapi/bigger-applications.md",
+          "#the-main-fastapi"
+        ]
+      ],
+      "retrieval_latency_ms": 7938,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 0.5,
+        "ndcg@5": 0.6309297535714575,
+        "recall@5": 1.0
+      }
+    },
+    "golden_multi_002": {
+      "answer": "A path operation can filter returned data and choose the HTTP status code by using the `response_model` parameter to filter/limit output data and the `status_code` parameter in the decorator to set the HTTP status code. The `response_model` limits and filters the output data to what is defined in the return type, while `status_code` declares the HTTP status code used for the response.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 0.6666666666666666,
+        "citation_validity": 1.0
+      },
+      "answerable": true,
+      "citations": [
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ]
+      ],
+      "generation_latency_ms": 3412,
+      "gold_locations": [
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ],
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ]
+      ],
+      "input_tokens": 1685,
+      "insufficient_evidence": false,
+      "output_tokens": 125,
+      "qtype": "multi_section",
+      "question": "How can a path operation both filter its returned data and choose the HTTP status code it sends?",
+      "ranked_locations": [
+        [
+          "fastapi/response-status-code.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#response-status-code"
+        ],
+        [
+          "fastapi/path-operation-configuration.md",
+          "#path-operation-configuration"
+        ],
+        [
+          "fastapi/response-model.md",
+          "#response-model-return-type"
+        ]
+      ],
+      "retrieval_latency_ms": 7579,
+      "retrieval_metrics": {
+        "hit@5": 1.0,
+        "mrr": 1.0,
+        "ndcg@5": 0.8772153153380493,
+        "recall@5": 1.0
+      }
+    },
+    "golden_unanswerable_002": {
+      "answer": "Any number of nested dependency levels are supported.",
+      "answer_metrics": {
+        "abstention_accuracy": 0.0,
+        "citation_accuracy": 0.0,
+        "citation_validity": 1.0
+      },
+      "answerable": false,
+      "citations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#sub-dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#sub-dependencies"
+        ]
+      ],
+      "generation_latency_ms": 1358,
+      "gold_locations": [],
+      "input_tokens": 1729,
+      "insufficient_evidence": false,
+      "output_tokens": 48,
+      "qtype": "unanswerable",
+      "question": "How many nested dependency levels does FastAPI support at most?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#sub-dependencies-with-yield"
+        ],
+        [
+          "fastapi/dependencies/sub-dependencies.md",
+          "#sub-dependencies"
+        ],
+        [
+          "fastapi/body-nested-models.md",
+          "#use-the-submodel-as-a-type"
+        ],
+        [
+          "fastapi/background-tasks.md",
+          "#dependency-injection"
+        ],
+        [
+          "fastapi/background-tasks.md",
+          "#background-tasks"
+        ]
+      ],
+      "retrieval_latency_ms": 7115,
+      "retrieval_metrics": {}
+    },
+    "golden_unanswerable_005": {
+      "answer": "The provided evidence does not contain information about how many days FastAPI retains server logs by default.",
+      "answer_metrics": {
+        "abstention_accuracy": 1.0,
+        "citation_accuracy": 1.0,
+        "citation_validity": 1.0
+      },
+      "answerable": false,
+      "citations": [],
+      "generation_latency_ms": 1431,
+      "gold_locations": [],
+      "input_tokens": 1606,
+      "insufficient_evidence": true,
+      "output_tokens": 43,
+      "qtype": "unanswerable",
+      "question": "For how many days does FastAPI retain server logs by default?",
+      "ranked_locations": [
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#lifespan-dependencies"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#technical-details"
+        ],
+        [
+          "fastapi/server-sent-events.md",
+          "#server-sent-events-sse"
+        ],
+        [
+          "fastapi/dependencies/dependencies-with-yield.md",
+          "#dependencies-with-yield"
+        ],
+        [
+          "fastapi/index.md",
+          "#run-the-code"
+        ]
+      ],
+      "retrieval_latency_ms": 6731,
+      "retrieval_metrics": {}
+    }
+  },
+  "run_id": "20261225T102716Z-e64c28a1",
+  "split": "heldout",
+  "tokens": {
+    "input": 21478,
+    "output": 1482
+  }
+}

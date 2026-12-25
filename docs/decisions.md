@@ -90,3 +90,44 @@ References:
 [PostgreSQL `ts_rank` docs](https://www.postgresql.org/docs/current/textsearch-controls.html#TEXTSEARCH-RANKING) ·
 [ParadeDB Docker Hub](https://hub.docker.com/r/paradedb/paradedb) ·
 [ParadeDB `pg_search` repo](https://github.com/paradedb/paradedb)
+
+## 2026-12-22: Single-pipeline Phase 2 scope (no ablation matrix)
+
+- **Decision:** Replace the original 11-task multi-strategy ablation matrix in
+  `PLAN.md` with one hybrid pipeline: `DenseRetriever` (`pgvector` HNSW,
+  top-30) + `BM25Retriever` (`pg_search`, top-30) → RRF (`k=60`, top-30) →
+  `CrossEncoderReranker` (`cross-encoder/ettin-reranker-68m-v1`, top-5).
+- **Rationale:** Matches project scope and owner preference to build, harden,
+  and measure one cohesive pipeline instead of maintaining competing variants.
+  Deferred items (`ts_rank`, weighted fusion, extra chunkers, ANN `ef_search`
+  sweep, query rewriting, judge calibration, 100+ golden-set growth) are logged
+  in `docs/ideas.md`.
+- **Hardening choices:**
+  - `build_context` escapes embedded `<untrusted_source>` and
+    `</untrusted_source>` tags so adversarial chunk text cannot break out of
+    prompt delimiters.
+  - `OpenRouterLLMClient` retries HTTP `429`/`502`/`503`/`504` up to 4 times
+    with `Retry-After` / exponential backoff (capped at 60s) to handle
+    transient rate limits.
+  - The CI regression gate (`src/raaag/eval/gate.py`) validates the committed
+    baseline report against `eval/baseline.json` offline so PR CI never
+    downloads models or calls paid/rate-limited LLM APIs.
+
+## 2026-12-25: Phase 2 measured summary
+
+- **Measured results (`docs/results/`):**
+  - Baseline `dev` (`20261222T104404Z-f6567f3a`, 39 q): `recall@5=0.8378`,
+    `mrr=0.4523`, `ndcg@5=0.5488`, `citation_validity=1.0000`,
+    `abstention_accuracy=1.0000`, latency p50 `1689 ms`.
+  - Hybrid `dev` (`20261223T101733Z-9c2516d4`, 39 q): `recall@5=0.9054`,
+    `mrr=0.6811`, `ndcg@5=0.7347`, `citation_validity=1.0000`,
+    `abstention_accuracy=1.0000`, latency p50 `10818 ms`.
+  - Hybrid `heldout` (`20261225T102716Z-e64c28a1`, 13 q, evaluated once):
+    `recall@5=0.9091`, `mrr=0.6364`, `ndcg@5=0.6966`,
+    `citation_validity=1.0000`, `abstention_accuracy=0.9231`, latency p50
+    `9997 ms`.
+- **Status:** `eval/baseline.json` remains pinned to the Phase 1 `dev` baseline
+  (`20261222T104404Z-f6567f3a`). All initial model/library/pipeline choices are
+  now finalized for Phase 3 documentation; further optimization (reranker
+  latency, citation precision, `POST /ask` hybrid wiring) is left as future
+  work.
