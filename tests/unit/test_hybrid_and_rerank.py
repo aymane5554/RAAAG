@@ -6,8 +6,8 @@ import pytest
 from raaag.config import PipelineConfig
 from raaag.eval.gate import check_regression
 from raaag.eval.gate import main as gate_main
-from raaag.eval.run import _retrieval_trace
 from raaag.retrieve.base import Hit
+from raaag.retrieve.factory import retrieval_trace
 from raaag.retrieve.fusion import rrf_fuse
 from raaag.retrieve.hybrid import HybridRetriever
 from raaag.retrieve.rerank import FakeReranker
@@ -86,7 +86,7 @@ def test_retrieval_trace_for_hybrid_config() -> None:
         top_k=5,
     )
 
-    stage, payload = _retrieval_trace(config)
+    stage, payload = retrieval_trace(config)
 
     assert stage == "hybrid"
     assert payload == {

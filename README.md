@@ -6,7 +6,7 @@ Evidence-first Retrieval-Augmented Generation (RAG) over a commit-pinned snapsho
 
 ## Architecture
 
-The evaluation pipeline runs a single hybrid retrieval stack built directly on PostgreSQL + `pgvector` + ParadeDB `pg_search` (no LangChain/LlamaIndex/Haystack):
+Both the evaluation runner and `POST /ask` API run the same config-driven hybrid retrieval stack built directly on PostgreSQL + `pgvector` + ParadeDB `pg_search` (no LangChain/LlamaIndex/Haystack):
 
 ```mermaid
 flowchart LR
@@ -98,7 +98,7 @@ All three runs achieved `citation_validity = 1.0000` across every question type.
    ```bash
    uv run --env-file .env uvicorn raaag.api.main:app --reload
    ```
-   OpenAPI schema is committed at [docs/openapi.json](docs/openapi.json) (`POST /documents`, `GET /documents/{document_id}/status`, `POST /ask`).
+   OpenAPI schema is committed at [docs/openapi.json](docs/openapi.json) (`POST /documents`, `GET /documents/{document_id}/status`, `POST /ask`). Defaults to [`configs/hybrid.yaml`](configs/hybrid.yaml); set `PIPELINE_CONFIG` to override.
 
 ## Limitations
 
@@ -106,7 +106,6 @@ All three runs achieved `citation_validity = 1.0000` across every question type.
 - **Low `citation_accuracy` despite `1.0000` `citation_validity`:** The validator guarantees every cited tag exists in the supplied context (`1.0000`), but the model frequently cites extra non-gold supplied sources (`0.4239` baseline `dev`, `0.4154` hybrid `dev`, `0.3577` hybrid `heldout`).
 - **CPU reranking latency:** Adding `cross-encoder/ettin-reranker-68m-v1` over 30 candidates raised p50 latency from `1689 ms` (baseline dense) to `10818 ms` (`dev`) / `9997 ms` (`heldout`).
 - **Single-pipeline evaluation (no full ablation matrix):** Deferred comparisons (`ts_rank`, weighted fusion, extra chunkers, ANN `ef_search` sweeps, query rewriting, LLM judge calibration) are parked in [docs/ideas.md](docs/ideas.md).
-- **API retriever wiring:** `POST /ask` in [src/raaag/api/main.py](src/raaag/api/main.py) still uses `DenseRetriever` directly; the hybrid + reranker stack is wired through `configs/hybrid.yaml` and `raaag.eval.run`.
 - **External free-tier LLM dependency:** Evaluations used OpenRouter's free tier (`nvidia/nemotron-3.5-lightning:free`, 50 requests/day limit), so availability, latency, and rate limits can vary.
 - **No LLM-judged faithfulness/relevance scores:** Only deterministic retrieval, citation, and abstention metrics are reported.
 - **CI regression gate scope:** Without HF model downloads or API keys in PR CI, the CI step validates the committed baseline report against [eval/baseline.json](eval/baseline.json) rather than re-running live retrieval + generation on every PR.

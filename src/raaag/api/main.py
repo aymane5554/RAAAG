@@ -1,5 +1,6 @@
 """FastAPI application and document-ingestion endpoints."""
 
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated
@@ -8,6 +9,7 @@ from uuid import uuid4
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile, status
 from pydantic import BaseModel, Field
 
+from raaag.config import PipelineConfig, load_pipeline_config
 from raaag.db.session import create_session_factory
 from raaag.embed.st import SentenceTransformerEmbedder
 from raaag.generate.cite import CitationError, GenerationError, generate_answer
@@ -15,10 +17,12 @@ from raaag.generate.llm import LLMClient, OpenRouterLLMClient
 from raaag.generate.prompt import build_context, load_context_chunks
 from raaag.ingest.chunkers.fixed_size import FixedSizeChunker
 from raaag.ingest.pipeline import IngestionPipeline
-from raaag.retrieve.dense import DenseRetriever
+from raaag.retrieve.base import Retriever
+from raaag.retrieve.factory import build_retriever, retrieval_trace
 from raaag.telemetry import timed
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+DEFAULT_CONFIG_PATH = Path("configs/hybrid.yaml")
 
 
 class DocumentAccepted(BaseModel):
@@ -67,25 +71,52 @@ def create_app(
     pipeline_factory: Callable[[], IngestionPipeline] | None = None,
     llm_factory: Callable[[], LLMClient] | None = None,
     *,
+    config: PipelineConfig | None = None,
+    retriever_factory: Callable[[IngestionPipeline, PipelineConfig], Retriever] | None = None,
     upload_dir: Path = Path("data/uploads"),
     max_upload_bytes: int = MAX_UPLOAD_BYTES,
 ) -> FastAPI:
-    """Create an app, allowing tests to inject an offline pipeline."""
+    """Create an app, allowing tests to inject an offline pipeline and retriever."""
     app = FastAPI(title="RAAAG", version="0.1.0")
+    active_config = config
     pipeline_instance: IngestionPipeline | None = None
+    retriever_instance: Retriever | None = None
     llm_instance: LLMClient | None = None
+
+    def pipeline_config() -> PipelineConfig:
+        nonlocal active_config
+        if active_config is None:
+            active_config = _load_default_config()
+        return active_config
 
     def pipeline() -> IngestionPipeline:
         nonlocal pipeline_instance
         if pipeline_instance is None:
-            factory = pipeline_factory or _default_pipeline
+            factory = pipeline_factory or (lambda: _default_pipeline(pipeline_config()))
             pipeline_instance = factory()
         return pipeline_instance
+
+    def retriever() -> Retriever:
+        nonlocal retriever_instance
+        if retriever_instance is None:
+            configured_pipeline = pipeline()
+            configured_settings = pipeline_config()
+            if retriever_factory is not None:
+                retriever_instance = retriever_factory(configured_pipeline, configured_settings)
+            else:
+                retriever_instance = build_retriever(
+                    configured_settings,
+                    configured_pipeline.session_factory,
+                    configured_pipeline.embedder,
+                )
+        return retriever_instance
 
     def llm_client() -> LLMClient:
         nonlocal llm_instance
         if llm_instance is None:
-            llm_instance = (llm_factory or OpenRouterLLMClient)()
+            llm_instance = (
+                llm_factory or (lambda: OpenRouterLLMClient(pipeline_config().llm_model))
+            )()
         return llm_instance
 
     @app.post(
@@ -141,20 +172,18 @@ def create_app(
     def ask(request: AskRequest) -> AskResponse:
         """Retrieve evidence, generate JSON, validate citations, and log a trace."""
         configured_pipeline = pipeline()
+        configured_settings = pipeline_config()
+        configured_retriever = retriever()
         run_id = uuid4().hex
-        retriever = DenseRetriever(
-            configured_pipeline.session_factory,
-            configured_pipeline.embedder,
-            ef_search=40,
-        )
+        stage, stage_config = retrieval_trace(configured_settings, top_k=request.top_k)
         with timed(
             configured_pipeline.session_factory,
             run_id=run_id,
             query=request.question,
-            stage="dense",
-            config={"k": request.top_k, "ef_search": 40, "exact": False},
+            stage=stage,
+            config=stage_config,
         ) as retrieval_timing:
-            hits = retriever.retrieve(request.question, request.top_k)
+            hits = configured_retriever.retrieve(request.question, request.top_k)
             retrieval_timing.chunk_ids = [hit.chunk_id for hit in hits]
             retrieval_timing.scores = [hit.score for hit in hits]
 
@@ -214,11 +243,22 @@ def create_app(
     return app
 
 
-def _default_pipeline() -> IngestionPipeline:
-    """Build the default local embedding and fixed-size ingestion pipeline."""
-    embedder = SentenceTransformerEmbedder()
-    chunker = FixedSizeChunker(embedder, size=256, overlap=32)
-    return IngestionPipeline(create_session_factory(), embedder, chunker)
+def _load_default_config() -> PipelineConfig:
+    """Load the pipeline config named by PIPELINE_CONFIG or default to hybrid.yaml."""
+    config_path = Path(os.environ.get("PIPELINE_CONFIG", str(DEFAULT_CONFIG_PATH)))
+    return load_pipeline_config(config_path)
+
+
+def _default_pipeline(config: PipelineConfig) -> IngestionPipeline:
+    """Build the configured local embedding and fixed-size ingestion pipeline."""
+    embedder = SentenceTransformerEmbedder(config.embedder_model)
+    chunker = FixedSizeChunker(embedder, size=config.chunk_size, overlap=config.chunk_overlap)
+    return IngestionPipeline(
+        create_session_factory(),
+        embedder,
+        chunker,
+        source_revision=config.source_revision,
+    )
 
 
 app = create_app()

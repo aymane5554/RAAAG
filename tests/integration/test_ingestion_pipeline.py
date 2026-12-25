@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select
 
 from raaag.api.main import create_app
+from raaag.config import PipelineConfig
 from raaag.db.embeddings_tables import embedding_table_slug, ensure_embedding_table
 from raaag.db.models import Chunk, Document, RetrievalLog
 from raaag.db.session import create_session_factory, session_engine
@@ -17,6 +18,8 @@ from raaag.generate.llm import FakeLLMClient
 from raaag.ingest.chunkers.base import TokenSpan
 from raaag.ingest.chunkers.fixed_size import FixedSizeChunker
 from raaag.ingest.pipeline import IngestionPipeline
+from raaag.retrieve.factory import build_retriever
+from raaag.retrieve.rerank import FakeReranker
 
 pytestmark = pytest.mark.integration
 
@@ -163,7 +166,13 @@ def test_ask_api_returns_validated_citations_and_trace_id(tmp_path: Path) -> Non
             '"insufficient_evidence":false}'
         ]
     )
-    client = TestClient(create_app(lambda: pipeline, lambda: llm))
+    client = TestClient(
+        create_app(
+            lambda: pipeline,
+            lambda: llm,
+            config=PipelineConfig(retriever="dense"),
+        )
+    )
 
     response = client.post("/ask", json={"question": "What does the guide say?"})
 
@@ -184,6 +193,66 @@ def test_ask_api_returns_validated_citations_and_trace_id(tmp_path: Path) -> Non
             session.scalars(select(RetrievalLog.stage).where(RetrievalLog.run_id == trace_id))
         )
         assert stages == {"dense", "context", "generation"}
+        session.execute(delete(RetrievalLog).where(RetrievalLog.run_id == trace_id))
+        document = session.scalar(select(Document).where(Document.source_path == source_path))
+        assert document is not None
+        session.execute(delete(Document).where(Document.id == document.id))
+
+
+def test_ask_api_uses_configured_hybrid_retriever_and_logs_hybrid_stage(tmp_path: Path) -> None:
+    session_factory = create_session_factory()
+    embedder = FakeEmbedder(model_id=f"ask-hybrid-{uuid4().hex[:8]}")
+    pipeline = _pipeline(session_factory, embedder)
+    token = f"apihybrid{uuid4().hex[:8]}"
+    document_path = tmp_path / "hybrid_guide.md"
+    document_path.write_text(f"# Hybrid Guide\n{token} documented fact\n", encoding="utf-8")
+    source_path = f"integration/ask-hybrid-{uuid4().hex}.md"
+    source_url = "https://example.test/hybrid#hybrid-guide"
+    pipeline.ingest(document_path, source_path=source_path, source_url=source_url)
+    llm = FakeLLMClient(
+        [
+            '{"answer":"The hybrid source says this.","citations":[{"tag":"S1"}],'
+            '"insufficient_evidence":false}'
+        ]
+    )
+    hybrid_config = PipelineConfig(
+        retriever="hybrid",
+        candidate_k=10,
+        rrf_k=60,
+        reranker_model="fake-reranker",
+    )
+    client = TestClient(
+        create_app(
+            lambda: pipeline,
+            lambda: llm,
+            config=hybrid_config,
+            retriever_factory=lambda active_pipeline, settings: build_retriever(
+                settings,
+                active_pipeline.session_factory,
+                active_pipeline.embedder,
+                reranker=FakeReranker({}),
+            ),
+        )
+    )
+
+    response = client.post("/ask", json={"question": token, "top_k": 3})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["answer"] == "The hybrid source says this."
+    assert body["citations"][0]["source_path"] == source_path
+    trace_id = body["retrieval_trace_id"]
+    with session_factory.begin() as session:
+        rows = session.execute(
+            select(RetrievalLog.stage, RetrievalLog.config).where(RetrievalLog.run_id == trace_id)
+        ).all()
+        stages = {row.stage for row in rows}
+        assert stages == {"hybrid", "context", "generation"}
+        hybrid_log = next(row.config for row in rows if row.stage == "hybrid")
+        assert hybrid_log["k"] == 3
+        assert hybrid_log["candidate_k"] == 10
+        assert hybrid_log["rrf_k"] == 60
+        assert hybrid_log["reranker_model"] == "fake-reranker"
         session.execute(delete(RetrievalLog).where(RetrievalLog.run_id == trace_id))
         document = session.scalar(select(Document).where(Document.source_path == source_path))
         assert document is not None

@@ -127,7 +127,8 @@ References:
     `citation_validity=1.0000`, `abstention_accuracy=0.9231`, latency p50
     `9997 ms`.
 - **Status:** `eval/baseline.json` remains pinned to the Phase 1 `dev` baseline
-  (`20261222T104404Z-f6567f3a`). All initial model/library/pipeline choices are
-  now finalized for Phase 3 documentation; further optimization (reranker
-  latency, citation precision, `POST /ask` hybrid wiring) is left as future
-  work.
+  (`20261222T104404Z-f6567f3a`). `POST /ask` shares the config-driven
+  retriever factory (`src/raaag/retrieve/factory.py`) with `raaag.eval.run`
+  and defaults to `configs/hybrid.yaml` (overridable via `PIPELINE_CONFIG`).
+  Further optimization (reranker latency, citation precision) is left as
+  future work.

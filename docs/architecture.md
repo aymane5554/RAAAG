@@ -57,7 +57,7 @@ flowchart TB
 | `src/raaag/api/` | FastAPI HTTP service (OpenAPI committed at `docs/openapi.json`) | `POST /documents`, `GET /documents/{id}/status`, `POST /ask` |
 | `src/raaag/telemetry.py` | Per-stage timing context manager persisting rows to `retrieval_logs` | `timed` |
 
-> Note: `POST /ask` in `src/raaag/api/main.py` currently invokes `DenseRetriever` directly. The hybrid + reranker pipeline is exercised through `configs/hybrid.yaml` and `python -m raaag.eval.run`.
+> `POST /ask` in `src/raaag/api/main.py` shares `build_retriever` and `retrieval_trace` (`src/raaag/retrieve/factory.py`) with `raaag.eval.run`, defaulting to `configs/hybrid.yaml` (overridable via `PIPELINE_CONFIG`). The retriever instance is cached across requests so the reranker loads once.
 
 ## Data Model & Atomicity
 

@@ -30,11 +30,8 @@ from raaag.generate.llm import OpenRouterLLMClient
 from raaag.generate.prompt import build_context, load_context_chunks
 from raaag.ingest.chunkers.fixed_size import FixedSizeChunker
 from raaag.ingest.pipeline import IngestionPipeline
-from raaag.retrieve.base import Reranker, Retriever
-from raaag.retrieve.dense import DenseRetriever
-from raaag.retrieve.hybrid import HybridRetriever
-from raaag.retrieve.lexical import BM25Retriever
-from raaag.retrieve.rerank import CrossEncoderReranker
+from raaag.retrieve.base import Retriever
+from raaag.retrieve.factory import build_retriever, retrieval_trace
 from raaag.telemetry import timed
 
 
@@ -67,7 +64,7 @@ def run_evaluation(config: PipelineConfig, split: str) -> dict[str, Any]:
         source_revision=config.source_revision,
     )
     _ensure_corpus_indexed(ingestion, config.corpus_root, config.source_revision)
-    retriever = _build_retriever(config, session_factory, embedder)
+    retriever = build_retriever(config, session_factory, embedder)
     run_id = f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid4().hex[:8]}"
     question_results: dict[str, dict[str, Any]] = {}
     retrieval_rows: list[dict[str, float]] = []
@@ -139,50 +136,6 @@ def update_baseline(report: dict[str, Any], baseline_path: Path) -> None:
     baseline_path.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n")
 
 
-def _build_retriever(
-    config: PipelineConfig,
-    session_factory: sessionmaker[Any],
-    embedder: SentenceTransformerEmbedder,
-) -> Retriever:
-    """Instantiate the retriever selected by `config.retriever`."""
-    if config.retriever == "dense":
-        return DenseRetriever(session_factory, embedder, ef_search=config.ef_search)
-    if config.retriever == "bm25":
-        return BM25Retriever(session_factory)
-    if config.retriever == "hybrid":
-        reranker: Reranker | None = None
-        if config.reranker_model is not None:
-            reranker = CrossEncoderReranker(session_factory, model_id=config.reranker_model)
-        return HybridRetriever(
-            [
-                DenseRetriever(session_factory, embedder, ef_search=config.ef_search),
-                BM25Retriever(session_factory),
-            ],
-            candidate_k=config.candidate_k,
-            rrf_k=config.rrf_k,
-            reranker=reranker,
-        )
-    raise ValueError(f"unsupported retriever: {config.retriever}")
-
-
-def _retrieval_trace(config: PipelineConfig) -> tuple[str, dict[str, Any]]:
-    """Return the retrieval_logs stage name and config payload."""
-    if config.retriever == "bm25":
-        return "lexical", {"k": config.top_k, "retriever": "bm25", "backend": "pg_search"}
-    if config.retriever == "hybrid":
-        return (
-            "hybrid",
-            {
-                "k": config.top_k,
-                "candidate_k": config.candidate_k,
-                "rrf_k": config.rrf_k,
-                "reranker_model": config.reranker_model,
-                "ef_search": config.ef_search,
-            },
-        )
-    return "dense", {"k": config.top_k, "ef_search": config.ef_search, "exact": False}
-
-
 def _evaluate_question(
     question: GoldenQuestion,
     *,
@@ -193,7 +146,7 @@ def _evaluate_question(
     tokenizer: Any,
     llm: OpenRouterLLMClient,
 ) -> tuple[dict[str, Any], float]:
-    stage, stage_config = _retrieval_trace(config)
+    stage, stage_config = retrieval_trace(config)
     started = perf_counter()
     with timed(
         session_factory,

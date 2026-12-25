@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy.orm import Session, sessionmaker
 
 from raaag.config import PipelineConfig
-from raaag.eval.run import _retrieval_trace
+from raaag.retrieve.factory import retrieval_trace
 from raaag.retrieve.lexical import BM25Retriever
 
 
@@ -31,8 +31,8 @@ def test_bm25_retriever_returns_empty_for_blank_query(query: str) -> None:
 
 
 def test_retrieval_trace_matches_configured_retriever() -> None:
-    dense_stage, dense_config = _retrieval_trace(PipelineConfig(retriever="dense", top_k=7))
-    bm25_stage, bm25_config = _retrieval_trace(PipelineConfig(retriever="bm25", top_k=7))
+    dense_stage, dense_config = retrieval_trace(PipelineConfig(retriever="dense", top_k=7))
+    bm25_stage, bm25_config = retrieval_trace(PipelineConfig(retriever="bm25", top_k=7))
 
     assert dense_stage == "dense"
     assert dense_config == {"k": 7, "ef_search": 40, "exact": False}
