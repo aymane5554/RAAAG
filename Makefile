@@ -1,4 +1,4 @@
-.PHONY: setup setup-models lint type test test-unit integration test-integration check eval
+.PHONY: setup setup-models lint type test test-unit integration test-integration check eval serve
 
 setup:
 	@if [ ! -f .env ]; then cp .env.example .env; fi
@@ -27,3 +27,6 @@ check: lint type test-unit
 
 eval:
 	uv run --env-file .env python -m raaag.eval.run --config configs/baseline.yaml --split dev
+
+serve:
+	uv run --env-file .env --extra models --with uvicorn uvicorn raaag.api.main:app --reload
