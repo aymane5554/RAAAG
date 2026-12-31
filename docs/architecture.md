@@ -6,7 +6,7 @@ RAAAG is an evidence-first documentation QA system organized around narrow, prot
 
 ```mermaid
 flowchart TB
-    subgraph Ingest["Ingestion (CLI / FastAPI Background Task)"]
+    subgraph Ingest["Ingestion (CLI)"]
         MD["Markdown files (data/corpus/fastapi/)"] --> EX["extract.py: front matter, headings, anchors"]
         EX --> CH["chunkers/fixed_size.py: per-section token chunks"]
         CH --> EM["embed/st.py: BAAI/bge-small-en-v1.5 (384-d)"]
@@ -54,7 +54,7 @@ flowchart TB
 | `src/raaag/retrieve/` | Retrieval, fusion, and reranking stages | `Hit`, `DenseRetriever`, `BM25Retriever`, `rrf_fuse`, `HybridRetriever`, `CrossEncoderReranker`, `FakeReranker` |
 | `src/raaag/generate/` | Delimited context builder, OpenRouter client, strict citation validator | `build_context`, `OpenRouterLLMClient`, `FakeLLMClient`, `generate_answer`, `CitationError` |
 | `src/raaag/eval/` | Golden-set schema/validator, pure metrics, runner, comparison, CI gate | `validate`, `metrics`, `run`, `compare`, `gate` |
-| `src/raaag/api/` | FastAPI HTTP service (OpenAPI committed at `docs/openapi.json`) | `POST /documents`, `GET /documents/{id}/status`, `POST /ask` |
+| `src/raaag/api/` | FastAPI HTTP service (OpenAPI committed at `docs/openapi.json`) | `POST /ask` |
 | `src/raaag/telemetry.py` | Per-stage timing context manager persisting rows to `retrieval_logs` | `timed` |
 
 > `POST /ask` in `src/raaag/api/main.py` shares `build_retriever` and `retrieval_trace` (`src/raaag/retrieve/factory.py`) with `raaag.eval.run`, defaulting to `configs/hybrid.yaml` (overridable via `PIPELINE_CONFIG`). The retriever instance is cached across requests so the reranker loads once.

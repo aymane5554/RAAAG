@@ -93,15 +93,15 @@ References:
 
 ## 2026-12-22: Single-pipeline Phase 2 scope (no ablation matrix)
 
-- **Decision:** Replace the original 11-task multi-strategy ablation matrix in
-  `PLAN.md` with one hybrid pipeline: `DenseRetriever` (`pgvector` HNSW,
-  top-30) + `BM25Retriever` (`pg_search`, top-30) → RRF (`k=60`, top-30) →
-  `CrossEncoderReranker` (`cross-encoder/ettin-reranker-68m-v1`, top-5).
+- **Decision:** Replace the original multi-strategy ablation matrix with one
+  hybrid pipeline: `DenseRetriever` (`pgvector` HNSW, top-30) + `BM25Retriever`
+  (`pg_search`, top-30) → RRF (`k=60`, top-30) → `CrossEncoderReranker`
+  (`cross-encoder/ettin-reranker-68m-v1`, top-5).
 - **Rationale:** Matches project scope and owner preference to build, harden,
   and measure one cohesive pipeline instead of maintaining competing variants.
   Deferred items (`ts_rank`, weighted fusion, extra chunkers, ANN `ef_search`
-  sweep, query rewriting, judge calibration, 100+ golden-set growth) are logged
-  in `docs/ideas.md`.
+  sweep, query rewriting, judge calibration, 100+ golden-set growth) are out of
+  scope.
 - **Hardening choices:**
   - `build_context` escapes embedded `<untrusted_source>` and
     `</untrusted_source>` tags so adversarial chunk text cannot break out of

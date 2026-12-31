@@ -1,12 +1,11 @@
-"""FastAPI application and document-ingestion endpoints."""
+"""FastAPI application and question-answering endpoint."""
 
 import os
 from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated
 from uuid import uuid4
 
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile, status
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from raaag.config import PipelineConfig, load_pipeline_config
@@ -21,23 +20,7 @@ from raaag.retrieve.base import Retriever
 from raaag.retrieve.factory import build_retriever, retrieval_trace
 from raaag.telemetry import timed
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 DEFAULT_CONFIG_PATH = Path("configs/hybrid.yaml")
-
-
-class DocumentAccepted(BaseModel):
-    """Acknowledgement returned after an upload is queued."""
-
-    document_id: int
-    status: str
-
-
-class DocumentStatus(BaseModel):
-    """Current ingestion status for an uploaded document."""
-
-    document_id: int
-    status: str
-    error: str | None
 
 
 class AskRequest(BaseModel):
@@ -73,8 +56,6 @@ def create_app(
     *,
     config: PipelineConfig | None = None,
     retriever_factory: Callable[[IngestionPipeline, PipelineConfig], Retriever] | None = None,
-    upload_dir: Path = Path("data/uploads"),
-    max_upload_bytes: int = MAX_UPLOAD_BYTES,
 ) -> FastAPI:
     """Create an app, allowing tests to inject an offline pipeline and retriever."""
     app = FastAPI(title="RAAAG", version="0.1.0")
@@ -118,55 +99,6 @@ def create_app(
                 llm_factory or (lambda: OpenRouterLLMClient(pipeline_config().llm_model))
             )()
         return llm_instance
-
-    @app.post(
-        "/documents",
-        status_code=status.HTTP_202_ACCEPTED,
-        response_model=DocumentAccepted,
-    )
-    async def upload_document(
-        background_tasks: BackgroundTasks,
-        file: Annotated[UploadFile, File()],
-    ) -> DocumentAccepted:
-        """Validate and queue one Markdown document for background ingestion."""
-        filename = Path(file.filename or "").name
-        if Path(filename).suffix.lower() != ".md":
-            raise HTTPException(status_code=400, detail="only .md files are accepted")
-        content = await file.read(max_upload_bytes + 1)
-        if len(content) > max_upload_bytes:
-            raise HTTPException(status_code=413, detail="Markdown upload exceeds size limit")
-        try:
-            content.decode("utf-8-sig")
-        except UnicodeDecodeError as error:
-            raise HTTPException(status_code=400, detail="Markdown upload must be UTF-8") from error
-
-        upload_dir.mkdir(parents=True, exist_ok=True)
-        file_id = uuid4().hex
-        storage_path = upload_dir / f"{file_id}.md"
-        storage_path.write_bytes(content)
-        source_path = f"uploads/{file_id}.md"
-
-        configured_pipeline = pipeline()
-        try:
-            document_id = configured_pipeline.register_upload(source_path)
-        except Exception:
-            storage_path.unlink(missing_ok=True)
-            raise
-        background_tasks.add_task(
-            configured_pipeline.ingest,
-            storage_path,
-            source_path=source_path,
-        )
-        return DocumentAccepted(document_id=document_id, status="uploaded")
-
-    @app.get("/documents/{document_id}/status", response_model=DocumentStatus)
-    def document_status(document_id: int) -> DocumentStatus:
-        """Return the persisted status for an ingestion job."""
-        current = pipeline().get_status(document_id)
-        if current is None:
-            raise HTTPException(status_code=404, detail="document not found")
-        status_value, error = current
-        return DocumentStatus(document_id=document_id, status=status_value, error=error)
 
     @app.post("/ask", response_model=AskResponse)
     def ask(request: AskRequest) -> AskResponse:

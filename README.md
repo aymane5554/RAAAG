@@ -94,18 +94,22 @@ All three runs achieved `citation_validity = 1.0000` across every question type.
    uv run --env-file .env python -m raaag.eval.run --config configs/hybrid.yaml --split heldout
    ```
 
-5. **Run the API locally:**
+5. **Run the API (Docker Compose or locally):**
    ```bash
-   uv run --env-file .env uvicorn raaag.api.main:app --reload
+   # Containerized PostgreSQL + migrations + API (http://127.0.0.1:8000)
+   make up
+
+   # Or run uvicorn directly on the host
+   uv run --env-file .env --extra models uvicorn raaag.api.main:app --reload
    ```
-   OpenAPI schema is committed at [docs/openapi.json](docs/openapi.json) (`POST /documents`, `GET /documents/{document_id}/status`, `POST /ask`). Defaults to [`configs/hybrid.yaml`](configs/hybrid.yaml); set `PIPELINE_CONFIG` to override.
+   OpenAPI schema is committed at [docs/openapi.json](docs/openapi.json) (`POST /ask`). Defaults to [`configs/hybrid.yaml`](configs/hybrid.yaml); set `PIPELINE_CONFIG` to override.
 
 ## Limitations
 
 - **Small evaluation set:** `dev` has 39 questions (only 1 `multi_section`, 2 `unanswerable`) and `heldout` has 13 questions (1 `multi_section`, 2 `unanswerable`). Deltas on small subsets are noisy—for example, 1 missed `unanswerable` abstention out of 2 drops `heldout` abstention accuracy to `0.5000`.
 - **Low `citation_accuracy` despite `1.0000` `citation_validity`:** The validator guarantees every cited tag exists in the supplied context (`1.0000`), but the model frequently cites extra non-gold supplied sources (`0.4239` baseline `dev`, `0.4154` hybrid `dev`, `0.3577` hybrid `heldout`).
 - **CPU reranking latency:** Adding `cross-encoder/ettin-reranker-68m-v1` over 30 candidates raised p50 latency from `1689 ms` (baseline dense) to `10818 ms` (`dev`) / `9997 ms` (`heldout`).
-- **Single-pipeline evaluation (no full ablation matrix):** Deferred comparisons (`ts_rank`, weighted fusion, extra chunkers, ANN `ef_search` sweeps, query rewriting, LLM judge calibration) are parked in [docs/ideas.md](docs/ideas.md).
+- **Single-pipeline evaluation (no full ablation matrix):** Deferred comparisons (`ts_rank`, weighted fusion, extra chunkers, ANN `ef_search` sweeps, query rewriting, LLM judge calibration) are out of scope.
 - **External free-tier LLM dependency:** Evaluations used OpenRouter's free tier (`nvidia/nemotron-3.5-lightning:free`, 50 requests/day limit), so availability, latency, and rate limits can vary.
 - **No LLM-judged faithfulness/relevance scores:** Only deterministic retrieval, citation, and abstention metrics are reported.
 - **CI regression gate scope:** Without HF model downloads or API keys in PR CI, the CI step validates the committed baseline report against [eval/baseline.json](eval/baseline.json) rather than re-running live retrieval + generation on every PR.

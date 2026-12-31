@@ -18,12 +18,6 @@ def test_pipeline_config_rejects_overlap_not_smaller_than_chunk_size() -> None:
         PipelineConfig(chunk_size=8, chunk_overlap=8)
 
 
-def test_bm25_config_loads_with_bm25_retriever() -> None:
-    config = load_pipeline_config(Path("configs/bm25.yaml"))
-
-    assert config.retriever == "bm25"
-
-
 def test_pipeline_config_rejects_unknown_retriever() -> None:
     with pytest.raises(ValueError):
         PipelineConfig(retriever="ts_rank")  # type: ignore[arg-type]

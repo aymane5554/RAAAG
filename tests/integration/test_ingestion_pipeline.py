@@ -1,4 +1,4 @@
-"""PostgreSQL-backed ingestion and upload API tests."""
+"""PostgreSQL-backed ingestion and ask API tests."""
 
 import re
 from pathlib import Path
@@ -108,47 +108,6 @@ def test_failed_embedding_is_atomic_and_retry_is_idempotent(tmp_path: Path) -> N
         )
     with session_factory.begin() as session:
         session.execute(delete(Document).where(Document.id == document_id))
-
-
-def test_upload_api_queues_document_and_exposes_status(tmp_path: Path) -> None:
-    session_factory = create_session_factory()
-    embedder = FakeEmbedder(model_id=f"upload-{uuid4().hex[:8]}")
-    pipeline = _pipeline(session_factory, embedder)
-    client = TestClient(create_app(lambda: pipeline, upload_dir=tmp_path / "uploads"))
-
-    response = client.post(
-        "/documents",
-        files={"file": ("guide.md", b"# Guide\none two three\n", "text/markdown")},
-    )
-
-    assert response.status_code == 202
-    document_id = response.json()["document_id"]
-    status_response = client.get(f"/documents/{document_id}/status")
-    assert status_response.status_code == 200
-    assert status_response.json()["status"] == "indexed"
-    with session_factory.begin() as session:
-        session.execute(delete(Document).where(Document.id == document_id))
-
-
-def test_upload_api_rejects_non_markdown_and_oversized_files(tmp_path: Path) -> None:
-    pipeline = _pipeline(
-        create_session_factory(), FakeEmbedder(model_id=f"reject-{uuid4().hex[:8]}")
-    )
-    client = TestClient(
-        create_app(lambda: pipeline, upload_dir=tmp_path / "uploads", max_upload_bytes=8)
-    )
-
-    unsupported = client.post(
-        "/documents",
-        files={"file": ("guide.txt", b"# Guide\n", "text/plain")},
-    )
-    oversized = client.post(
-        "/documents",
-        files={"file": ("guide.md", b"# Guide is long\n", "text/markdown")},
-    )
-
-    assert unsupported.status_code == 400
-    assert oversized.status_code == 413
 
 
 def test_ask_api_returns_validated_citations_and_trace_id(tmp_path: Path) -> None:

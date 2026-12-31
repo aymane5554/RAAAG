@@ -89,27 +89,6 @@ class IngestionPipeline:
             self._mark_failed(document_id, error)
             raise
 
-    def register_upload(self, source_path: str, source_url: str | None = None) -> int:
-        """Create an uploaded document row before scheduling background work."""
-        with self.session_factory.begin() as session:
-            document = Document(
-                source_path=source_path,
-                source_url=source_url,
-                source_revision=self.source_revision,
-                status="uploaded",
-            )
-            session.add(document)
-            session.flush()
-            return document.id
-
-    def get_status(self, document_id: int) -> tuple[str, str | None] | None:
-        """Return a document's current status and error, if it exists."""
-        with self.session_factory() as session:
-            document = session.get(Document, document_id)
-            if document is None:
-                return None
-            return document.status, document.error
-
     def _begin_attempt(
         self,
         *,
